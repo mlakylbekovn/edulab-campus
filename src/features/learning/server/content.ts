@@ -38,9 +38,9 @@ export async function getCatalog(locale: Locale, userId: string, f: CatalogFilte
       offlineAvailable: schema.courses.offlineAvailable,
       isDemo: schema.courses.isDemo,
       ownerName: schema.user.name,
-      learners: sql<number>`(select count(*)::int from ${schema.enrollments} e where e.course_id = ${schema.courses.id} and e.status = 'active')`,
-      lessonCount: sql<number>`(select count(*)::int from ${schema.lessons} l where l.course_id = ${schema.courses.id} and l.status = 'published')`,
-      enrolled: sql<boolean>`exists(select 1 from ${schema.enrollments} e where e.course_id = ${schema.courses.id} and e.user_id = ${userId} and e.status = 'active')`,
+      learners: sql<number>`(select count(*)::int from ${schema.enrollments} e where e.course_id = "courses"."id" and e.status = 'active')`,
+      lessonCount: sql<number>`(select count(*)::int from ${schema.lessons} l where l.course_id = "courses"."id" and l.status = 'published')`,
+      enrolled: sql<boolean>`exists(select 1 from ${schema.enrollments} e where e.course_id = "courses"."id" and e.user_id = ${userId} and e.status = 'active')`,
     })
     .from(schema.courses)
     .innerJoin(schema.user, eq(schema.user.id, schema.courses.ownerId))

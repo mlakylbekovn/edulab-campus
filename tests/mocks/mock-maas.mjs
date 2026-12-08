@@ -52,6 +52,36 @@ function quizFromLesson(system, messages) {
   };
 }
 
+function lessonDraft(system, messages) {
+  const topic = (messages.find((m) => m.role === "user")?.content ?? "").replace(/<[^>]+>/g, "");
+  const kk = /Kazakh/.test(system);
+  return kk
+    ? {
+        title: `${topic} (тест-мок жобасы)`,
+        objective: "Протон, нейтрон және электронды ажырата алу.",
+        plan: ["Ядро", "Электрондар"],
+        sections: [
+          { heading: "Ядро", text: "Ядрода протондар (+1) мен нейтрондар (заряды жоқ) бар." },
+          { heading: "Электрондар", text: "Электрондар (−1) ядроның айналасында орналасады." },
+        ],
+        steps: ["Атомның ортасында ядро бар.", "Протонның заряды +1.", "Нейтронның заряды жоқ.", "Электронның заряды −1."],
+        example: "Көміртекте 6 протон, 6 нейтрон, 6 электрон бар.",
+        glossary: [{ term: "Протон", definition: "оң зарядты бөлшек" }],
+      }
+    : {
+        title: `${topic} (test mock draft)`,
+        objective: "Tell protons, neutrons and electrons apart.",
+        plan: ["Nucleus", "Electrons"],
+        sections: [
+          { heading: "Nucleus", text: "The nucleus holds protons (+1) and neutrons (no charge)." },
+          { heading: "Electrons", text: "Electrons (−1) are around the nucleus." },
+        ],
+        steps: ["The nucleus is in the centre.", "A proton is +1.", "A neutron has no charge.", "An electron is −1."],
+        example: "Carbon has 6 protons, 6 neutrons and 6 electrons.",
+        glossary: [{ term: "Proton", definition: "a positively charged particle" }],
+      };
+}
+
 function tutorAnswer(system) {
   if (/Kazakh/.test(system)) return "[Тест-мок] Протон — ядродағы оң зарядты бөлшек. Оның заряды +1. Сабақтың [2] бөлімін қараңыз. Келесі қадам: нейтронмен салыстырып көріңіз.";
   if (/Russian/.test(system)) return "[Тест-мок] Протон — частица ядра с положительным зарядом +1. Посмотрите раздел [2] урока. Следующий шаг: сравните его с нейтроном.";
@@ -69,7 +99,8 @@ http
     const j = JSON.parse(body);
     const system = j.messages.filter((m) => m.role === "system").map((m) => m.content).join("\n");
     const isQuiz = /practice quizzes/.test(system);
-    const content = isQuiz ? JSON.stringify(quizFromLesson(system, j.messages)) : tutorAnswer(system);
+    const isDraft = /lesson drafts/.test(system);
+    const content = isDraft ? JSON.stringify(lessonDraft(system, j.messages)) : isQuiz ? JSON.stringify(quizFromLesson(system, j.messages)) : tutorAnswer(system);
     const id = "mock-" + Date.now();
     if (j.stream) {
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });

@@ -5,6 +5,8 @@ import { and, eq } from "drizzle-orm";
 import { Suspense } from "react";
 import { z } from "zod";
 import { LessonView } from "@/features/learning/components/LessonView";
+import { AssignmentPanel } from "@/features/classes/AssignmentPanel";
+import { getMyAssignmentsForLesson } from "@/features/classes/learner";
 import { getLessonFull } from "@/features/learning/server/content";
 import { isAiConfigured } from "@/lib/ai/provider";
 import { requireUser } from "@/lib/auth/session";
@@ -55,11 +57,21 @@ export default async function LessonPage({ params, searchParams }: Props) {
       .limit(1),
     db.select().from(schema.accessibilityPreferences).where(eq(schema.accessibilityPreferences.userId, user.id)).limit(1),
   ]);
+  const myAssignments = await getMyAssignmentsForLesson(user.id, id);
   const prefersSteps = (prefs?.prefs as { stepByStep?: boolean } | undefined)?.stepByStep === true;
-  const assignmentId = assignment && z.uuid().safeParse(assignment).success ? assignment : null;
+  // Quiz rewards are tied to the assignment when the learner works on one.
+  const requested = assignment && z.uuid().safeParse(assignment).success ? myAssignments.find((a) => a.id === assignment) : undefined;
+  const assignmentId = (requested ?? myAssignments.find((a) => a.format !== "text"))?.id ?? null;
 
   return (
     <Suspense>
+      {myAssignments.length > 0 && (
+        <div className="mb-4 space-y-3">
+          {myAssignments.map((a) => (
+            <AssignmentPanel key={a.id} a={a} />
+          ))}
+        </div>
+      )}
       <LessonView
         data={{
           id,

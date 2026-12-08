@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bot, Building2, CloudDownload, ArrowRight } from "lucide-react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { NotificationsList } from "@/features/teacher/NotificationsList";
 import { ProfileCard } from "@/features/learning/components/ProfileCard";
 import { getContinueCourses, getLearnerProfile, getOpenAssignments } from "@/features/learning/server/home";
 import { getLearningStats, getPointTotals } from "@/features/learning/server/points";
 import { requireUser } from "@/lib/auth/session";
+import { db, schema } from "@/lib/db";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { formatDateTime, formatNumber, hourInZone } from "@/lib/i18n/format";
 import { getT } from "@/lib/i18n/server";
 
@@ -17,12 +20,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const user = await requireUser();
   const { t, locale } = await getT();
-  const [profile, stats, points, cont, assignments] = await Promise.all([
+  const [profile, stats, points, cont, assignments, notes] = await Promise.all([
     getLearnerProfile(user.id),
     getLearningStats(user.id),
     getPointTotals(user.id),
     getContinueCourses(user.id, locale),
     getOpenAssignments(user.id, locale),
+    db
+      .select()
+      .from(schema.notifications)
+      .where(and(eq(schema.notifications.userId, user.id), isNull(schema.notifications.readAt)))
+      .orderBy(desc(schema.notifications.createdAt))
+      .limit(10),
   ]);
   const tz = profile?.timeZone ?? "Asia/Almaty";
   const h = hourInZone(new Date(), tz);
@@ -67,6 +76,8 @@ export default async function HomePage() {
       </section>
 
       {!profile?.onboardingDone && <ProfileCard />}
+
+      {notes.length > 0 && <NotificationsList items={notes.map((n) => ({ id: n.id, kind: n.kind, payload: n.payload, readAt: null }))} />}
 
       {assignments.length > 0 && (
         <section aria-labelledby="assignments" className="card p-4">

@@ -5,61 +5,65 @@ import { localeLabels, type Locale } from "@/lib/i18n/config";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Read-aloud via the Web Speech API, only if the device has a voice for the language.
- * A good Kazakh voice is not assumed. The text always stays available.
+ * Read-aloud via the Web Speech API. The speech engine is touched only after the user presses
+ * "Listen": then we look for a voice for the language. A good Kazakh voice is not assumed —
+ * without one, a clear message is shown and the text stays fully available.
  */
+function findVoice(lang: Locale): Promise<SpeechSynthesisVoice | null> {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || !window.speechSynthesis) return resolve(null);
+    const pick = () => speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang)) ?? null;
+    const now = pick();
+    if (now || speechSynthesis.getVoices().length) return resolve(now);
+    const timer = setTimeout(() => resolve(pick()), 1500);
+    speechSynthesis.addEventListener(
+      "voiceschanged",
+      () => {
+        clearTimeout(timer);
+        resolve(pick());
+      },
+      { once: true },
+    );
+  });
+}
+
 export function ReadAloud({ text, lang }: { text: string; lang: Locale }) {
   const { t } = useT();
-  const [voice, setVoice] = useState<SpeechSynthesisVoice | null | undefined>(undefined);
-  const [state, setState] = useState<"idle" | "speaking" | "paused">("idle");
+  const [state, setState] = useState<"idle" | "checking" | "speaking" | "paused" | "novoice">("idle");
   const [rate, setRate] = useState(1);
-  const uttRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const active = useRef(false);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      const id = setTimeout(() => setVoice(null), 0);
-      return () => clearTimeout(id);
-    }
-    const pick = () => {
-      const prefix = lang.toLowerCase();
-      const v = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(prefix));
-      setVoice(v ?? null);
+    const stop = () => {
+      if (active.current) speechSynthesis.cancel();
     };
-    const first = setTimeout(pick, 0);
-    speechSynthesis.addEventListener("voiceschanged", pick);
-    const stop = () => speechSynthesis.cancel();
     window.addEventListener("edulab:signout", stop);
     return () => {
-      clearTimeout(first);
-      speechSynthesis.removeEventListener("voiceschanged", pick);
       window.removeEventListener("edulab:signout", stop);
-      speechSynthesis.cancel();
+      stop();
     };
-  }, [lang]);
+  }, []);
 
-  if (voice === undefined) return null;
-  if (voice === null)
-    return (
-      <p className="flex items-center gap-2 text-sm text-muted">
-        <Volume2 aria-hidden="true" size={16} />
-        {t("lesson.noVoice")}
-      </p>
-    );
-
-  function play() {
+  async function play() {
     if (state === "paused") {
       speechSynthesis.resume();
       setState("speaking");
       return;
     }
+    setState("checking");
+    const voice = await findVoice(lang);
+    if (!voice) {
+      setState("novoice");
+      return;
+    }
+    active.current = true;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice!;
+    u.voice = voice;
     u.lang = localeLabels[lang].bcp47;
     u.rate = rate;
     u.onend = () => setState("idle");
     u.onerror = () => setState("idle");
-    uttRef.current = u;
     speechSynthesis.speak(u);
     setState("speaking");
   }
@@ -71,11 +75,11 @@ export function ReadAloud({ text, lang }: { text: string; lang: Locale }) {
           <Pause aria-hidden="true" size={16} /> {t("lesson.pause")}
         </button>
       ) : (
-        <button type="button" className="btn btn-sm btn-secondary" onClick={play}>
+        <button type="button" className="btn btn-sm btn-secondary" onClick={play} disabled={state === "checking"}>
           <Play aria-hidden="true" size={16} /> {state === "paused" ? t("lesson.resume") : t("lesson.listen")}
         </button>
       )}
-      {state !== "idle" && (
+      {(state === "speaking" || state === "paused") && (
         <button type="button" className="btn btn-sm btn-ghost" onClick={() => (speechSynthesis.cancel(), setState("idle"))}>
           <Square aria-hidden="true" size={16} /> {t("lesson.stopListening")}
         </button>
@@ -90,7 +94,16 @@ export function ReadAloud({ text, lang }: { text: string; lang: Locale }) {
           ))}
         </select>
       </label>
-      <span className="w-full text-xs text-muted">{t("lesson.voiceNote")}</span>
+      <p role="status" className="w-full text-xs text-muted">
+        {state === "novoice" ? (
+          <span className="flex items-center gap-1 text-sm font-semibold text-text">
+            <Volume2 aria-hidden="true" size={16} />
+            {t("lesson.noVoice")}
+          </span>
+        ) : (
+          t("lesson.voiceNote")
+        )}
+      </p>
     </div>
   );
 }

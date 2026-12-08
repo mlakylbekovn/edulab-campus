@@ -47,13 +47,13 @@ export async function getClassDetail(classId: string, locale: Locale) {
   };
 }
 
-/** Lessons a teacher may assign: own courses (any status) plus published lessons of published courses. */
+/** Lessons a teacher may assign: published lessons of own courses (any course status) or of published courses. */
 export async function getAssignableLessons(userId: string, locale: Locale) {
   const rows = await db
     .select({ id: schema.lessons.id, position: schema.lessons.position, courseId: schema.courses.id, sourceLocale: schema.courses.sourceLocale })
     .from(schema.lessons)
     .innerJoin(schema.courses, eq(schema.courses.id, schema.lessons.courseId))
-    .where(or(eq(schema.courses.ownerId, userId), and(eq(schema.courses.status, "published"), eq(schema.lessons.status, "published"))))
+    .where(and(eq(schema.lessons.status, "published"), or(eq(schema.courses.ownerId, userId), eq(schema.courses.status, "published"))))
     .orderBy(asc(schema.courses.createdAt), asc(schema.lessons.position));
   if (!rows.length) return [];
   const [ltr, ctr] = await Promise.all([

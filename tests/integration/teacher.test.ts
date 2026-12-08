@@ -68,6 +68,14 @@ describe("teacher permissions", () => {
     expect(m.needs).toEqual(["captions"]);
     expect(JSON.stringify(d)).not.toContain("stepByStep");
   });
+  it("an assigned published lesson of a draft course is readable by class members only", async () => {
+    const { eq } = await import("drizzle-orm");
+    await db.update(schema.courses).set({ status: "draft" }).where(eq(schema.courses.id, courseId));
+    expect((await canReadLesson(learner, lessonId)).ok).toBe(true);
+    expect((await canReadLesson(outsider, lessonId)).ok).toBe(false);
+    expect((await canReadLesson(learner, draftLessonId)).ok).toBe(false);
+    await db.update(schema.courses).set({ status: "published" }).where(eq(schema.courses.id, courseId));
+  });
   it("membership removal takes effect immediately", async () => {
     const { and, eq } = await import("drizzle-orm");
     await db.update(schema.classMemberships).set({ status: "removed" }).where(and(eq(schema.classMemberships.classId, classId), eq(schema.classMemberships.userId, learner.id)));

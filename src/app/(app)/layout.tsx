@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { SignOutButton } from "@/components/layout/SignOutButton";
 import { Logo } from "@/components/ui/Logo";
+import { OfflineGuard } from "@/features/offline/OfflineGuard";
 import { DisplaySettingsButton } from "@/features/accessibility/DisplaySettingsButton";
 import { LanguageSwitcher } from "@/features/accessibility/LanguageSwitcher";
 import { canAuthor, hasRole, requireUser } from "@/lib/auth/session";
@@ -38,6 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         {children}
       </main>
       <BottomNav />
+      <OfflineGuard userId={user.id} />
     </div>
   );
 }

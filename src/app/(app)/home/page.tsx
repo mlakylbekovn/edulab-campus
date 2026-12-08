@@ -159,10 +159,10 @@ export default async function HomePage() {
             </Link>
           </li>
           <li>
-            <Link href="/offline-library" className="card flex min-h-16 items-center gap-3 p-4 hover:border-accent">
+            <a href="/offline-library" className="card flex min-h-16 items-center gap-3 p-4 hover:border-accent">
               <CloudDownload aria-hidden="true" className="text-accent" />
               {t("home.quick.offline")}
-            </Link>
+            </a>
           </li>
         </ul>
       </section>

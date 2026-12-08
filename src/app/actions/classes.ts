@@ -40,7 +40,7 @@ const assignSchema = z.object({
     .refine((d) => d === null || !Number.isNaN(d.getTime())),
 });
 
-/** The lesson must be published in a published course, or belong to the teacher. */
+/** The lesson must be published; either in a published course or in the teacher's own course. */
 async function lessonAssignable(userId: string, lessonId: string) {
   const [r] = await db
     .select({ ls: schema.lessons.status, cs: schema.courses.status, owner: schema.courses.ownerId })
@@ -48,7 +48,7 @@ async function lessonAssignable(userId: string, lessonId: string) {
     .innerJoin(schema.courses, eq(schema.courses.id, schema.lessons.courseId))
     .where(eq(schema.lessons.id, lessonId))
     .limit(1);
-  return !!r && (r.owner === userId || (r.ls === "published" && r.cs === "published"));
+  return !!r && r.ls === "published" && (r.owner === userId || r.cs === "published");
 }
 
 export async function createAssignmentAction(classId: string, _: unknown, fd: FormData): Promise<R> {

@@ -100,7 +100,9 @@ export default async function CoursePage({ params }: Props) {
             {course.offlineAvailable && <li>{t("course.format.offline")}</li>}
           </ul>
           <p className="mt-2 text-sm text-muted">{t("course.limitations")}</p>
-          {canOpen && course.offlineAvailable && <OfflineSaveButton courseSlug={course.slug} />}
+          {canOpen && course.offlineAvailable && course.status === "published" && (
+            <OfflineSaveButton courseSlug={course.slug} userId={user.id} lessonCount={visible.filter((l) => l.status === "published").length} />
+          )}
         </section>
       </div>
 

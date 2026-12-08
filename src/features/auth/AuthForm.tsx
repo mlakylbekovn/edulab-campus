@@ -10,6 +10,7 @@ import type { TKey } from "@/lib/i18n/translate";
 
 type Mode = "sign-in" | "sign-up";
 type Errors = Partial<Record<"name" | "email" | "password" | "form", TKey>>;
+const RATE_LIMIT_SECONDS = 10;
 
 function safeNext(next: string | null | undefined) {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : null;
@@ -50,7 +51,9 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
       if (isUp) {
         const res = await authClient.signUp.email({ name, email, password });
         if (res.error) {
-          setErrors({ form: res.error.status === 422 || /exist/i.test(res.error.message ?? "") ? "auth.errorExists" : "auth.errorGeneric" });
+          setErrors({
+            form: res.error.status === 429 ? "auth.errorRateLimit" : res.error.status === 422 || /exist/i.test(res.error.message ?? "") ? "auth.errorExists" : "auth.errorGeneric",
+          });
           requestAnimationFrame(() => summaryRef.current?.focus());
           return;
         }
@@ -59,7 +62,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
       } else {
         const res = await authClient.signIn.email({ email, password });
         if (res.error) {
-          setErrors({ form: res.error.status === 401 ? "auth.errorInvalid" : "auth.errorGeneric" });
+          setErrors({ form: res.error.status === 429 ? "auth.errorRateLimit" : res.error.status === 401 ? "auth.errorInvalid" : "auth.errorGeneric" });
           requestAnimationFrame(() => summaryRef.current?.focus());
           return;
         }
@@ -93,7 +96,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
               {errorList.map(([k, v]) => (
                 <li key={k}>
                   {k === "form" ? (
-                    t(v)
+                    t(v, { n: RATE_LIMIT_SECONDS })
                   ) : (
                     <a className="link" href={`#${id}-${k}`}>
                       {t(v)}

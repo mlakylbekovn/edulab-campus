@@ -2,6 +2,7 @@
 import { CheckCircle2, RotateCcw, Sparkles, XCircle } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import { localeLabels } from "@/lib/i18n/config";
 import type { TKey } from "@/lib/i18n/translate";
 import { useOnline } from "@/features/offline/OfflineBanner";
 
@@ -27,13 +28,14 @@ type Result = {
   achievements: string[];
   review: Review[];
 };
-type PastAttempt = { attemptId: string; quizId: string; attemptNo: number; status: string; score: number | null; total: number | null };
+type PastAttempt = { attemptId: string; quizId: string; attemptNo: number; status: string; score: number | null; total: number | null; submittedAt: string | null };
 
 const draftKey = (attemptId: string) => `edulab.quizdraft.${attemptId}`;
 const newKey = () => (crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`).toString();
 
 export function QuizPanel({ lessonId, assignmentId, aiAvailable }: { lessonId: string; assignmentId: string | null; aiAvailable: boolean }) {
-  const { t } = useT();
+  const { t, locale } = useT();
+  const localeTag = localeLabels[locale].bcp47;
   const online = useOnline();
   const base = useId();
   const [active, setActive] = useState<Active | null>(null);
@@ -292,6 +294,8 @@ export function QuizPanel({ lessonId, assignmentId, aiAvailable }: { lessonId: s
               .filter((p) => p.status === "submitted")
               .map((p) => (
                 <li key={p.attemptId}>
+                  {p.submittedAt && <time dateTime={p.submittedAt}>{new Date(p.submittedAt).toLocaleString(localeTag, { dateStyle: "short", timeStyle: "short" })}</time>}
+                  {" · "}
                   {t("quiz.attempt", { n: p.attemptNo })}: {t("quiz.result", { score: p.score ?? 0, total: p.total ?? 0 })}
                 </li>
               ))}

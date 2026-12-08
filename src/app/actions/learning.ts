@@ -39,6 +39,11 @@ export async function enrollAction(courseId: string): Promise<ActionResult<{ poi
   return { ok: true, points };
 }
 
+/** Form variant for progressive enhancement: works before JavaScript has loaded (slow connections). */
+export async function enrollFormAction(_: unknown, fd: FormData): Promise<ActionResult<{ points: number }>> {
+  return enrollAction(String(fd.get("courseId") ?? ""));
+}
+
 /** Remember where the learner stopped. No timers, no penalties. */
 export async function saveLessonPositionAction(lessonId: string, step: number, viewMode: string): Promise<ActionResult> {
   const user = await getCurrentUser();

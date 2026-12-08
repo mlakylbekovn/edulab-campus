@@ -17,7 +17,8 @@
     "test:e2e": "playwright test --trace off",
     "test:a11y": "playwright test --trace off --grep @a11y",
     "check": "npm run i18n:check && npm run typecheck && npm run lint && npm run test",
-    "prebuild": "npm run i18n:check"
+    "prebuild": "npm run i18n:check",
+    "admin:grant": "tsx --conditions=react-server scripts/grant-admin.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.100",

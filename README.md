@@ -1,36 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EduLab Campus
 
-## Getting Started
+**Инклюзивная онлайн-платформа, которая объединяет AI-тьютора, доступные виртуальные лаборатории и инструменты дистанционного преподавания, чтобы дети могли учиться подходящим им способом, а педагоги — работать с учётом своих потребностей.**
 
-First, run the development server:
+Языки интерфейса и учебных материалов: казахский (основной), русский, английский. Проект готовится для Huawei ICT Competition (инновационный трек). Лицензия собственного кода — MIT.
+
+> Статус: работающий MVP, развёрнутый локально. Развёртывание на Huawei Cloud подготовлено (Docker, nginx, инструкция), но **ещё не выполнено** — см. «Статус функций».
+
+## Проблема
+
+Идея возникла из опыта дистанционного обучения во время COVID-19 и перебоев со связью в январе 2022 года: учёба должна продолжаться, даже когда нет интернета или подходит не каждый формат.
+
+- Ученику трудно самостоятельно разобраться в материале, получить объяснение и проверить знания.
+- Слабый интернет прерывает обучение.
+- Один формат урока не подходит всем: кому-то нужен текст, кому-то пошаговое объяснение, озвучка или управление с клавиатуры.
+- Преподавателю, в том числе с инвалидностью, сложно готовить доступные материалы, если инструменты требуют мыши, голоса или жёсткого расписания.
+
+## Аудитория
+
+Школьники 5–11 классов и студенты, включая детей с особыми образовательными потребностями; преподаватели, включая преподавателей с инвалидностью и хроническими заболеваниями; администраторы. Настройки выбираются **по потребностям, а не по диагнозу** — диагнозы платформа не запрашивает и не хранит.
+
+## Ключевые сценарии (реализованы и проверены автоматически)
+
+1. **Ученик:** регистрация → каталог → запись на курс → урок (полный текст или «по шагам», описания схем, словарь, озвучка) → вопрос AI-тьютору → AI-тест 5×4 → разбор ошибок → баллы и достижения. Весь путь проходится только клавиатурой.
+2. **Преподаватель:** заявка → подтверждение администратором → курс и урок с клавиатуры → AI-черновик рядом с текущей версией → проверка доступности перед публикацией → назначение группе → письменная обратная связь по шаблону → таблица прогресса группы.
+3. **Лаборатория «Строение атома»:** одна учебная модель в 2D, 3D и VR (WebXR); одинаковые задания и баллы; 3D загружается только по выбору.
+4. **Офлайн:** курс скачивается явно и читается после перезапуска браузера без сети; при выходе пакеты удаляются.
+
+## Архитектура
+
+```
+Браузер (PWA, Service Worker)
+   │ HTTPS
+nginx (TLS, X-Real-IP, SSE без буферизации)          ← Huawei Cloud ECS + EIP
+   │
+Next.js 16 (App Router, standalone)                   ← Docker на ECS
+   ├─ Better Auth (email/пароль, сессии)
+   ├─ Drizzle ORM ──────────────► PostgreSQL           ← Huawei Cloud RDS for PostgreSQL
+   ├─ ioredis ──────────────────► Redis                ← Huawei Cloud DCS for Redis
+   └─ AI SDK + OpenAI-compatible ► ModelArts Studio MaaS (Huawei Cloud)
+```
+
+- Права проверяются на сервере для каждой страницы, API и server action (`src/lib/permissions`, `src/lib/auth/session.ts`); `proxy.ts` выполняет только оптимистичное перенаправление.
+- Баллы начисляются в транзакции с уникальным событием `point_events(user, reason, ref)`; ключи ответов тестов хранятся только на сервере.
+- Redis — вспомогательное хранилище (сессии, лимиты AI). При его отказе сессии читаются из PostgreSQL, а AI-запросы отклоняются (fail-closed).
+- Структура: `src/app` (маршруты), `src/features/*` (learning, tutor, quizzes, teacher, classes, lab, campus, accessibility, offline), `src/lib/*` (auth, db, permissions, i18n, ai, validation), `drizzle/` (миграции), `scripts/` (seed, проверка переводов, выдача роли админа), `tests/` (unit, integration, e2e), `deploy/`, `docs/`.
+
+## Сервисы Huawei Cloud
+
+| Сервис | Для чего | Статус |
+| --- | --- | --- |
+| ModelArts Studio (MaaS) | AI-тьютор, генерация тестов, черновики уроков (OpenAI-совместимый endpoint) | Интеграция в коде; с реальным endpoint **не проверялась** (нужен ключ). В тестах использовался локальный мок, помеченный как тестовый |
+| RDS for PostgreSQL | Основная база данных | Подготовлено (миграции, инструкция); не развёрнуто |
+| DCS for Redis | Сессии, лимиты AI | Подготовлено; не развёрнуто |
+| ECS, VPC, Security Group, EIP | Сервер приложения и сеть | Подготовлено (Docker, nginx, инструкция); не развёрнуто |
+| OBS | Хранение медиа | **Не используется** в этом релизе: загрузки медиа пока нет |
+
+## Запуск локально
+
+Требуется Node.js 22, PostgreSQL 16, Redis 7 (или Docker).
+
+```bash
+cp .env.example .env.local
+```
+
+```bash
+npm ci
+```
+
+```bash
+npm run db:migrate && npm run db:seed
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`db:seed` создаёт 6 курсов × 3 урока на kk/ru/en и **только локально** — вымышленные демо-аккаунты (`learner@demo.edulab.local`, `learner2@…`, `teacher@…`, пароль `demo-password-123`; пароль админа генерируется и печатается один раз). В `NODE_ENV=production` демо-аккаунты не создаются.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Без `MAAS_*` AI честно отображается недоступным; курсы, лаборатория и офлайн работают. Для локальной проверки AI можно запустить тестовый мок: `node tests/mocks/mock-maas.mjs` и указать `MAAS_BASE_URL=http://127.0.0.1:4010/v1` (это не Huawei MaaS).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Полный стек в Docker: `./deploy/make-dev-cert.sh`, затем `docker compose --profile dev up -d --build` (подробно — `docs/DEPLOY_HUAWEI_CLOUD.md`).
 
-## Learn More
+## Проверки
 
-To learn more about Next.js, take a look at the following resources:
+| Команда | Что делает |
+| --- | --- |
+| `npm run check` | переводы (`i18n:check`), `typecheck`, `lint`, unit + интеграционные тесты |
+| `npm run test:e2e` | Playwright: ученик, преподаватель, лаборатория, офлайн (с остановкой сервера), axe |
+| `npm run test:a11y` | только axe-проверки (WCAG A/AA, 3 темы, 320 px) |
+| `npm run build` | production-сборка |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Статус функций
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Подробный и актуальный отчёт — [`docs/STATUS.md`](docs/STATUS.md). Коротко:
 
-## Deploy on Vercel
+- **Реализовано и проверено автоматически:** аккаунты и роли, три языка, настройки отображения, курсы, уроки, AI-тьютор и AI-тест (с мок-моделью), баллы и достижения, кабинет преподавателя, группы, задания, обратная связь, текстовая комната, лаборатория 2D, кампус, офлайн-чтение, Docker-образ.
+- **Реализовано, но не проверено на целевом устройстве:** 3D-режим лаборатории с клавиатуры, VR/WebXR на шлеме, озвучка на устройствах с казахским голосом, скринридеры NVDA/TalkBack.
+- **Требует ключа или инфраструктуры:** Huawei MaaS, развёртывание на Huawei Cloud, проверка казахских текстов носителем языка.
+- **Следующий этап:** видеозанятия с субтитрами, календарь занятий, история версий уроков, модерация, загрузка медиа в OBS, офлайн-очередь ответов, материалы на жестовом языке.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Скриншоты
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+_Место для реальных скриншотов после развёртывания (главная ученика, урок по шагам, AI-тьютор, редактор преподавателя, лаборатория 2D/3D, офлайн-библиотека)._
+
+## Документация
+
+- [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) — пайдаланушы нұсқаулығы (қазақша)
+- [`docs/TEACHER_GUIDE.md`](docs/TEACHER_GUIDE.md) — руководство преподавателя
+- [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) — доступность: настройки, результаты проверок, ограничения
+- [`docs/PRIVACY_AND_PERMISSIONS.md`](docs/PRIVACY_AND_PERMISSIONS.md) — данные, роли, видимость
+- [`docs/DEPLOY_HUAWEI_CLOUD.md`](docs/DEPLOY_HUAWEI_CLOUD.md) — развёртывание
+- [`docs/PILOT_PLAN.md`](docs/PILOT_PLAN.md) — план пилота
+- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — сценарий демонстрации
+- [`docs/prompt/`](docs/prompt/) — постановка задачи по этапам
+
+## Лицензии
+
+Собственный код — [MIT](LICENSE). Сторонние компоненты — [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).

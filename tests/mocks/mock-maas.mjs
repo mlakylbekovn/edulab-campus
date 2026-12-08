@@ -125,4 +125,4 @@ http
       }),
     );
   })
-  .listen(PORT, "127.0.0.1", () => console.log(`mock MaaS (TEST ONLY) on http://127.0.0.1:${PORT}/v1`));
+  .listen(PORT, process.env.MOCK_MAAS_HOST ?? "127.0.0.1", () => console.log(`mock MaaS (TEST ONLY) on port ${PORT}`));

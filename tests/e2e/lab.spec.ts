@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { activate, choose, press, signIn } from "./helpers";
+import { activate, choose, signIn } from "./helpers";
 
 test("atom lab in 2D with the keyboard: wrong answers are not penalised, completion is server-checked", async ({ page }) => {
   await signIn(page, "learner@demo.edulab.local");

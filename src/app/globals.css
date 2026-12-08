@@ -1,26 +1,229 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------- Fonts (self-hosted; Manrope lacks ә ғ қ ң ұ, so Kazakh uses Noto Sans) ---------- */
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Noto Sans";
+  src: url("/fonts/noto-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Noto Sans";
+  src: url("/fonts/noto-sans-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Noto Sans";
+  src: url("/fonts/noto-sans-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Noto Sans";
+  src: url("/fonts/noto-sans-cyrillic-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+/* ---------- Theme tokens ---------- */
+:root,
+[data-theme="dark"] {
+  --bg: #090a1c;
+  --surface: #13152e;
+  --surface-2: #1b1e3d;
+  --border: #3a3f72;
+  --text: #f1f2fb;
+  --muted: #b4b8d9;
+  --primary: #6d7dff;
+  --primary-2: #7c5cff;
+  --on-primary: #ffffff;
+  --accent: #2dd4bf;
+  --danger: #ff8a8a;
+  --success: #5eead4;
+  --warning: #fcd34d;
+  --focus: #ffd24d;
+  --glass: rgb(27 30 61 / 0.72);
+  --gradient: linear-gradient(135deg, #4f6bff, #7c5cff);
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef0fa;
+  --border: #8a90b8;
+  --text: #12142b;
+  --muted: #474c6e;
+  --primary: #3949d6;
+  --primary-2: #5b3fd6;
+  --on-primary: #ffffff;
+  --accent: #0f766e;
+  --danger: #b42318;
+  --success: #0f766e;
+  --warning: #92400e;
+  --focus: #1d4ed8;
+  --glass: rgb(255 255 255 / 0.85);
+  --gradient: linear-gradient(135deg, #3949d6, #5b3fd6);
+  --shadow: 0 8px 24px rgb(18 20 43 / 0.12);
+  color-scheme: light;
+}
+/* High contrast: no transparency, no gradients behind text. */
+[data-theme="contrast"] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #111111;
+  --border: #ffffff;
+  --text: #ffffff;
+  --muted: #f0f0f0;
+  --primary: #ffff00;
+  --primary-2: #ffff00;
+  --on-primary: #000000;
+  --accent: #00ffff;
+  --danger: #ff9b9b;
+  --success: #7dff7d;
+  --warning: #ffff00;
+  --focus: #00ffff;
+  --glass: #000000;
+  --gradient: #ffff00;
+  --shadow: none;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --font-sans: "Manrope", "Noto Sans", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* ---------- Text size and spacing (rem-based, so browser zoom and text-size settings also work) ---------- */
+html { font-size: 100%; }
+html[data-text="125"] { font-size: 125%; }
+html[data-text="150"] { font-size: 150%; }
+html[data-text="200"] { font-size: 200%; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Manrope", "Noto Sans", system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
 }
+html[lang="kk"] body,
+html[data-reading-font="true"] body {
+  font-family: "Noto Sans", system-ui, sans-serif;
+}
+html[data-spacing="relaxed"] body { line-height: 1.85; letter-spacing: 0.02em; word-spacing: 0.08em; }
+html[data-spacing="loose"] body { line-height: 2.1; letter-spacing: 0.05em; word-spacing: 0.16em; }
+html[data-spacing="relaxed"] p, html[data-spacing="loose"] p { margin-bottom: 1.5em; }
+
+/* ---------- Focus: always visible, never hidden behind fixed navigation ---------- */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+html { scroll-padding-bottom: 6rem; scroll-padding-top: 1rem; }
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
+  animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important;
+}
+
+/* ---------- Windows high contrast / forced colors ---------- */
+@media (forced-colors: active) {
+  .card, .btn, .field { border: 1px solid CanvasText; }
+  .btn-primary { forced-color-adjust: none; background: ButtonText; color: ButtonFace; }
+  :focus-visible { outline-color: Highlight; }
+}
+
+/* ---------- Components ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.glass { background: var(--glass); backdrop-filter: blur(12px); }
+[data-theme="contrast"] .glass, [data-calm="true"] .glass { backdrop-filter: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; min-width: 44px; padding: 0.5rem 1rem;
+  border-radius: 0.875rem; font-weight: 700; border: 2px solid transparent;
+  text-decoration: none; cursor: pointer; transition: background-color .15s, border-color .15s;
+}
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+.btn-primary { background: var(--gradient); color: var(--on-primary); }
+[data-theme="contrast"] .btn-primary { background: var(--primary); }
+.btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+.btn-sm { min-height: 36px; padding: 0.25rem 0.75rem; font-size: 0.9rem; }
+
+.field {
+  width: 100%; min-height: 44px; padding: 0.5rem 0.75rem;
+  background: var(--surface-2); color: var(--text);
+  border: 2px solid var(--border); border-radius: 0.75rem;
+}
+.field[aria-invalid="true"] { border-color: var(--danger); }
+.field::placeholder { color: var(--muted); opacity: 1; }
+
+.link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.prose-read { max-width: 68ch; }
+.prose-read p + p { margin-top: 0.9em; }
+
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Bottom nav must not cover content or focused elements */
+.with-bottom-nav { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+
+/* Bottom navigation: fixed at normal text sizes; static (in flow) when text is enlarged so it never covers content. */
+.bottom-nav { position: fixed; inset: auto 0 0 0; z-index: 40; padding-bottom: env(safe-area-inset-bottom); }
+html[data-text="150"] .bottom-nav, html[data-text="200"] .bottom-nav { position: static; }
+html[data-text="150"] .with-bottom-nav, html[data-text="200"] .with-bottom-nav { padding-bottom: 1rem; }
+@media (max-height: 420px) { .bottom-nav { position: static; } .with-bottom-nav { padding-bottom: 1rem; } }
+
+/* Reflow at 320 CSS px / 400% zoom: let grid and flex items shrink and long words wrap. */
+.card { min-width: 0; overflow-wrap: break-word; }
+main { overflow-wrap: break-word; }

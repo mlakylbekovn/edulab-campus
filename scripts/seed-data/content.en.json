@@ -1,0 +1,440 @@
+{
+  "chem-basics": {
+    "title": "Chemistry Basics",
+    "description": "An introductory course on the structure of the atom, chemical elements and the bonds between them.",
+    "goals": ["Tell protons, neutrons and electrons apart", "Understand an element's place in the periodic table", "Compare ionic and covalent bonds"],
+    "prerequisites": "No special preparation is needed. It is enough to know that matter is made of particles.",
+    "lessons": [
+      {
+        "title": "Structure of the Atom",
+        "objective": "Tell protons, neutrons and electrons apart and explain where they are and what charge they carry.",
+        "plan": ["What an atom is", "The nucleus: protons and neutrons", "Electrons and electron shells", "Atomic number"],
+        "sections": [
+          { "heading": "What an atom is", "text": "An atom is the smallest particle of a chemical element that keeps the element's properties. Atoms are tiny: an atom is about one ten-billionth of a metre across. At the centre of the atom is the nucleus, and around the nucleus are electrons." },
+          { "heading": "The nucleus: protons and neutrons", "text": "The nucleus sits at the centre of the atom and holds most of its mass. It contains protons and neutrons. A proton has a positive charge (+1). A neutron has no charge; it is neutral. Protons and neutrons have almost the same mass." },
+          { "heading": "Electrons", "text": "Electrons are found in the space around the nucleus, in electron shells. An electron has a negative charge (−1), and its mass is about 1836 times smaller than a proton's. In a neutral atom the number of electrons equals the number of protons, so the positive and negative charges balance." },
+          { "heading": "Atomic number", "text": "The number of protons in an atom is called the atomic number. It defines the element: for example, any atom with 6 protons is carbon. The periodic table arranges elements by atomic number." }
+        ],
+        "steps": [
+          "An atom is the smallest particle that keeps an element's properties. At its centre is the nucleus.",
+          "The nucleus contains protons. A proton's charge is positive: +1.",
+          "The nucleus also contains neutrons. A neutron has no charge — it is neutral.",
+          "Electrons are found around the nucleus. An electron's charge is negative: −1.",
+          "In a neutral atom the number of electrons equals the number of protons.",
+          "The number of protons is the atomic number. It tells you which element it is."
+        ],
+        "example": "A carbon atom has 6 protons, 6 neutrons and 6 electrons. Its atomic number is 6. Let's add up the charges: 6 protons × (+1) = +6, 6 electrons × (−1) = −6. The total is 0, so the atom is neutral.",
+        "figures": [
+          { "title": "Simplified model of an atom", "description": "The picture is a simplified teaching model, not an image of a real atom. In the centre is the nucleus — a tight cluster of small balls. Balls marked “+” are protons; unmarked balls are neutrons. Two circles surround the nucleus: these are electron shells. The inner circle has 2 electrons and the outer circle has 4 electrons, each marked “−”. In total: 6 protons, 6 neutrons, 6 electrons — a carbon atom." }
+        ],
+        "glossary": [
+          { "term": "Nucleus", "definition": "The central part of an atom, made of protons and neutrons." },
+          { "term": "Proton", "definition": "A particle in the nucleus with a positive charge (+1)." },
+          { "term": "Neutron", "definition": "A particle in the nucleus with no charge." },
+          { "term": "Electron", "definition": "A particle around the nucleus with a negative charge (−1)." },
+          { "term": "Atomic number", "definition": "The number of protons in an atom's nucleus." }
+        ]
+      },
+      {
+        "title": "Chemical Elements and the Periodic Table",
+        "objective": "Use an element's position in the periodic table to find its atomic number and main properties.",
+        "plan": ["Chemical element", "Periods and groups", "Metals and non-metals"],
+        "sections": [
+          { "heading": "Chemical element", "text": "A chemical element is a kind of atom with a given number of protons. Each element has a symbol: H — hydrogen, O — oxygen, C — carbon, Na — sodium. 118 elements are known today." },
+          { "heading": "Periods and groups", "text": "The periodic table lists elements in order of increasing atomic number. Rows are called periods and columns are called groups. Elements in the same group have the same number of electrons in their outer shell, so their chemical properties are similar." },
+          { "heading": "Metals and non-metals", "text": "Metals are on the left and in the middle of the table: they conduct electricity well and are shiny. Non-metals, such as oxygen and nitrogen, are in the upper right part." }
+        ],
+        "steps": [
+          "An element is a kind of atom with a given number of protons.",
+          "Each element has a symbol: O — oxygen, H — hydrogen.",
+          "The table orders elements by atomic number.",
+          "A row is a period; a column is a group.",
+          "Elements in the same group have similar properties."
+        ],
+        "example": "Sodium (Na) is element 11. It is in period 3 and group 1. Like lithium and potassium in group 1, sodium is a reactive metal: it reacts quickly with water.",
+        "figures": [
+          { "title": "Part of the periodic table", "description": "A table of the first three periods. Period 1 has two elements: H (1) and He (2). Period 2 has eight elements: from Li (3) to Ne (10). Period 3 has eight elements: from Na (11) to Ar (18). Each cell shows the element symbol and atomic number." }
+        ],
+        "glossary": [
+          { "term": "Period", "definition": "A horizontal row of the periodic table." },
+          { "term": "Group", "definition": "A vertical column of the periodic table; elements with similar properties." }
+        ]
+      },
+      {
+        "title": "Chemical Bonding",
+        "objective": "Explain the difference between ionic and covalent bonds with an example.",
+        "plan": ["Why atoms bond", "Ionic bonds", "Covalent bonds"],
+        "sections": [
+          { "heading": "Why atoms bond", "text": "Atoms bond to reach a stable state with a full outer electron shell. To do this they give away, take or share electrons." },
+          { "heading": "Ionic bonds", "text": "An ionic bond forms between a metal and a non-metal. The metal gives away an electron and becomes a positive ion; the non-metal takes the electron and becomes a negative ion. Oppositely charged ions attract each other. Table salt, sodium chloride (NaCl), is an example." },
+          { "heading": "Covalent bonds", "text": "A covalent bond forms between non-metals: atoms share a pair of electrons. For example, in a water molecule (H₂O) the oxygen atom shares one electron pair with each hydrogen atom." }
+        ],
+        "steps": [
+          "Atoms bond to become stable.",
+          "Ionic bond: one atom gives an electron, the other takes it.",
+          "The resulting positive and negative ions attract each other.",
+          "Covalent bond: atoms share a pair of electrons.",
+          "NaCl is an example of an ionic bond, H₂O of a covalent bond."
+        ],
+        "example": "Sodium gives one electron to chlorine. Sodium becomes the ion Na⁺ and chlorine becomes Cl⁻. The attraction between them is an ionic bond.",
+        "figures": [],
+        "glossary": [
+          { "term": "Ion", "definition": "An atom that has gained a charge by losing or gaining electrons." },
+          { "term": "Shared electron pair", "definition": "Two electrons used jointly by two atoms." }
+        ]
+      }
+    ]
+  },
+  "chem-reactions": {
+    "title": "Chemical Reactions",
+    "description": "How to recognise a chemical reaction, write its equation and identify its type.",
+    "goals": ["Recognise signs of a chemical reaction", "Apply the law of conservation of mass", "Tell types of reactions apart"],
+    "prerequisites": "The Chemistry Basics course or basic knowledge of atoms and elements.",
+    "lessons": [
+      {
+        "title": "Signs of a Chemical Reaction",
+        "objective": "Tell a chemical change from a physical change by its signs.",
+        "plan": ["Physical and chemical change", "Signs of a reaction"],
+        "sections": [
+          { "heading": "Physical and chemical change", "text": "In a physical change the shape or state of a substance changes, but no new substance forms: for example, ice melting. In a chemical change — a reaction — new substances form: for example, wood burning." },
+          { "heading": "Signs of a reaction", "text": "A chemical reaction can be recognised by these signs: a change of colour, a gas being released, a precipitate forming, heat or light being given off, a new smell. One sign alone is not always proof, so it is better to look at several signs together." }
+        ],
+        "steps": [
+          "In a physical change no new substance forms.",
+          "In a chemical reaction new substances form.",
+          "Signs: colour changes, gas is released, a precipitate forms, heat or light is given off.",
+          "Check several signs together."
+        ],
+        "example": "When you pour vinegar on baking soda, bubbles appear. This is a gas (carbon dioxide) being released, a sign of a chemical reaction.",
+        "figures": [],
+        "glossary": [
+          { "term": "Precipitate", "definition": "An insoluble solid that forms in a solution and settles at the bottom." }
+        ]
+      },
+      {
+        "title": "Conservation of Mass and Reaction Equations",
+        "objective": "Balance a simple reaction equation using the law of conservation of mass.",
+        "plan": ["Law of conservation of mass", "Reaction equation", "Placing coefficients"],
+        "sections": [
+          { "heading": "Law of conservation of mass", "text": "The mass of the substances that react equals the mass of the substances formed. Atoms do not disappear or appear from nothing; they only combine differently." },
+          { "heading": "Reaction equation", "text": "In a reaction equation the starting substances are written on the left and the products on the right. Both sides must have the same number of atoms of each element." },
+          { "heading": "Coefficients", "text": "To balance the atoms, coefficients are placed in front of formulas. You must not change the formula itself, because it would become a different substance." }
+        ],
+        "steps": [
+          "In a reaction atoms do not disappear or appear from nothing.",
+          "Left side — reactants, right side — products.",
+          "Count the atoms of each element on both sides.",
+          "If the numbers differ, put a coefficient in front of a formula.",
+          "Do not change the subscripts inside a formula."
+        ],
+        "example": "Hydrogen and oxygen form water: H₂ + O₂ → H₂O. There are 2 oxygen atoms on the left and 1 on the right. We put 2 in front of water: H₂ + O₂ → 2H₂O. Now there are 4 hydrogen atoms on the right, so we also put 2 in front of hydrogen: 2H₂ + O₂ → 2H₂O. Now both sides have 4 hydrogen and 2 oxygen atoms.",
+        "figures": [],
+        "glossary": [
+          { "term": "Coefficient", "definition": "A number in front of a formula showing how many molecules there are." }
+        ]
+      },
+      {
+        "title": "Types of Chemical Reactions",
+        "objective": "Tell combination, decomposition, displacement and exchange reactions apart.",
+        "plan": ["Combination and decomposition", "Displacement and exchange"],
+        "sections": [
+          { "heading": "Combination and decomposition", "text": "In a combination reaction several substances form one compound: 2Mg + O₂ → 2MgO. In a decomposition reaction one substance breaks into several: 2H₂O → 2H₂ + O₂ (using an electric current)." },
+          { "heading": "Displacement and exchange", "text": "In a displacement reaction an element takes the place of another element in a compound: Fe + CuSO₄ → FeSO₄ + Cu. In an exchange reaction two compounds swap parts: NaOH + HCl → NaCl + H₂O." }
+        ],
+        "steps": [
+          "Combination: several substances → one substance.",
+          "Decomposition: one substance → several substances.",
+          "Displacement: an element takes another element's place in a compound.",
+          "Exchange: two compounds swap parts."
+        ],
+        "example": "If you put an iron nail into copper sulfate solution, red copper appears on the nail. This is a displacement reaction: iron took copper's place.",
+        "figures": [],
+        "glossary": [
+          { "term": "Simple substance", "definition": "A substance made of atoms of one element, such as Fe or O₂." }
+        ]
+      }
+    ]
+  },
+  "physics-mechanics": {
+    "title": "Mechanics Basics",
+    "description": "An introductory physics course on motion, force and energy.",
+    "goals": ["Calculate speed", "Explain Newton's laws", "Connect work and energy"],
+    "prerequisites": "Division and multiplication, knowing units of measurement.",
+    "lessons": [
+      {
+        "title": "Motion and Speed",
+        "objective": "Calculate speed from distance and time.",
+        "plan": ["Mechanical motion", "The speed formula"],
+        "sections": [
+          { "heading": "Mechanical motion", "text": "Mechanical motion is a change in a body's position relative to other bodies over time. To describe motion you need to choose a reference body: for example, a tree by the road." },
+          { "heading": "Speed", "text": "For uniform motion, speed is the distance travelled divided by the time taken: v = s / t. In the International System of Units speed is measured in metres per second (m/s)." }
+        ],
+        "steps": [
+          "Motion is a change of position over time.",
+          "Speed = distance ÷ time: v = s / t.",
+          "With distance in metres and time in seconds, speed is in m/s."
+        ],
+        "example": "A cyclist covers 300 metres in 60 seconds. v = 300 m ÷ 60 s = 5 m/s.",
+        "figures": [],
+        "glossary": [
+          { "term": "Reference body", "definition": "The body relative to which motion is described." }
+        ]
+      },
+      {
+        "title": "Newton's First and Second Laws",
+        "objective": "Explain how force, mass and acceleration are related.",
+        "plan": ["Inertia", "Second law: F = m·a"],
+        "sections": [
+          { "heading": "First law — inertia", "text": "If no forces act on a body, or the forces balance, the body stays at rest or moves at a constant speed in a straight line. This property is called inertia." },
+          { "heading": "Second law", "text": "The force acting on a body equals its mass times its acceleration: F = m·a. Force is measured in newtons (N). The same force gives a lighter body a greater acceleration." }
+        ],
+        "steps": [
+          "Without forces a body keeps its state — this is inertia.",
+          "Force = mass × acceleration: F = m·a.",
+          "Force is measured in newtons (N).",
+          "The smaller the mass, the greater the acceleration from the same force."
+        ],
+        "example": "A force of 10 N acts on a 2 kg cart. a = F ÷ m = 10 ÷ 2 = 5 m/s².",
+        "figures": [],
+        "glossary": [
+          { "term": "Acceleration", "definition": "How quickly speed changes, in m/s²." }
+        ]
+      },
+      {
+        "title": "Work and Energy",
+        "objective": "Calculate mechanical work and tell kinetic and potential energy apart.",
+        "plan": ["Mechanical work", "Kinds of energy"],
+        "sections": [
+          { "heading": "Mechanical work", "text": "When a force moves a body in the direction of the force, work is done: A = F·s. Work is measured in joules (J)." },
+          { "heading": "Energy", "text": "Energy is a body's ability to do work. A moving body has kinetic energy. A body raised above the ground has potential energy. Energy does not disappear; it changes from one kind to another." }
+        ],
+        "steps": [
+          "Work = force × distance: A = F·s.",
+          "Work is measured in joules (J).",
+          "Energy of motion is kinetic.",
+          "Energy of height is potential.",
+          "Energy changes from one kind to another."
+        ],
+        "example": "We pushed a box with a force of 20 N for 3 metres. A = 20 N × 3 m = 60 J.",
+        "figures": [],
+        "glossary": [
+          { "term": "Joule", "definition": "The unit of work and energy." }
+        ]
+      }
+    ]
+  },
+  "algebra-equations": {
+    "title": "Algebra: Equations",
+    "description": "From linear to quadratic equations, step by step.",
+    "goals": ["Solve a linear equation", "Solve a system of equations in two variables", "Find the roots of a quadratic equation"],
+    "prerequisites": "Operations with numbers, expanding brackets.",
+    "lessons": [
+      {
+        "title": "Linear Equations",
+        "objective": "Solve an equation of the form ax + b = c and check the answer.",
+        "plan": ["What an equation is", "How to solve", "Checking"],
+        "sections": [
+          { "heading": "What an equation is", "text": "An equation is an equality with an unknown. To solve an equation means to find the value of the unknown that makes the equality true." },
+          { "heading": "How to solve", "text": "You can add or subtract the same number on both sides, or multiply or divide both sides by the same non-zero number. The goal is to get the unknown alone on one side." },
+          { "heading": "Checking", "text": "Put the value you found back into the original equation. If both sides are equal, the answer is correct." }
+        ],
+        "steps": [
+          "Write the equation: 3x + 5 = 20.",
+          "Subtract 5 from both sides: 3x = 15.",
+          "Divide both sides by 3: x = 5.",
+          "Check: 3·5 + 5 = 20. Correct."
+        ],
+        "example": "2x − 7 = 9. Add 7 to both sides: 2x = 16. Divide by 2: x = 8. Check: 2·8 − 7 = 9.",
+        "figures": [],
+        "glossary": [
+          { "term": "Root", "definition": "A value of the unknown that makes the equation true." }
+        ]
+      },
+      {
+        "title": "Systems of Equations",
+        "objective": "Solve a system of two linear equations in two variables by substitution.",
+        "plan": ["What a system is", "The substitution method"],
+        "sections": [
+          { "heading": "What a system is", "text": "A system of equations is several equations that must hold at the same time. A solution of the system is a pair of values that makes every equation true." },
+          { "heading": "The substitution method", "text": "Express one variable in terms of the other from one equation and substitute it into the second equation. You get an equation in one variable." }
+        ],
+        "steps": [
+          "System: x + y = 10 and x − y = 2.",
+          "From the first equation: x = 10 − y.",
+          "Substitute into the second: 10 − y − y = 2, so 10 − 2y = 2.",
+          "Solve: 2y = 8, y = 4.",
+          "Then x = 10 − 4 = 6. Answer: (6; 4)."
+        ],
+        "example": "y = 2x and x + y = 9. Substitute into the second: x + 2x = 9, 3x = 9, x = 3, y = 6.",
+        "figures": [],
+        "glossary": [
+          { "term": "Solution of a system", "definition": "A pair of values that satisfies every equation in the system." }
+        ]
+      },
+      {
+        "title": "Quadratic Equations",
+        "objective": "Find the roots of ax² + bx + c = 0 using the discriminant.",
+        "plan": ["Quadratic equation", "Discriminant", "Number of roots"],
+        "sections": [
+          { "heading": "Quadratic equation", "text": "A quadratic equation has the form ax² + bx + c = 0, where a is not zero." },
+          { "heading": "Discriminant", "text": "The discriminant is D = b² − 4ac. The roots are found with x = (−b ± √D) / (2a)." },
+          { "heading": "Number of roots", "text": "If D > 0 there are two different roots. If D = 0 there is one root. If D < 0 there are no real roots." }
+        ],
+        "steps": [
+          "Identify the coefficients a, b, c.",
+          "Calculate D = b² − 4ac.",
+          "Use the sign of D to find the number of roots.",
+          "Apply x = (−b ± √D) / (2a).",
+          "Check the roots by substitution."
+        ],
+        "example": "x² − 5x + 6 = 0. a = 1, b = −5, c = 6. D = 25 − 24 = 1. x₁ = (5 + 1) / 2 = 3, x₂ = (5 − 1) / 2 = 2.",
+        "figures": [],
+        "glossary": [
+          { "term": "Discriminant", "definition": "The number that tells how many roots a quadratic equation has: D = b² − 4ac." }
+        ]
+      }
+    ]
+  },
+  "geometry-basics": {
+    "title": "Geometry Basics",
+    "description": "Point, line, angle, triangle and the area of shapes.",
+    "goals": ["Tell kinds of angles apart", "Use the angle sum of a triangle", "Calculate the perimeter and area of a rectangle"],
+    "prerequisites": "Addition and multiplication.",
+    "lessons": [
+      {
+        "title": "Point, Line and Angle",
+        "objective": "Tell acute, right and obtuse angles apart by their size in degrees.",
+        "plan": ["Basic ideas", "Kinds of angles"],
+        "sections": [
+          { "heading": "Basic ideas", "text": "A point marks a position and has no size. A line goes on forever in both directions. A segment has two endpoints. A ray has a starting point and goes on forever in one direction." },
+          { "heading": "Kinds of angles", "text": "An angle is a figure made of two rays from one point. Angles are measured in degrees. An acute angle is less than 90°, a right angle is exactly 90°, an obtuse angle is more than 90° but less than 180°. A straight angle is 180°." }
+        ],
+        "steps": [
+          "An angle is two rays from one point.",
+          "Acute angle < 90°.",
+          "Right angle = 90°.",
+          "Obtuse angle — between 90° and 180°.",
+          "Straight angle = 180°."
+        ],
+        "example": "At 3:00 the angle between the clock hands is 90° — a right angle. At 1:00 it is 30° — an acute angle.",
+        "figures": [
+          { "title": "Kinds of angles", "description": "Four angles from left to right: acute (about 45°), right (90°, with a small square at the vertex), obtuse (about 135°) and straight (180°, both rays on one line)." }
+        ],
+        "glossary": [
+          { "term": "Ray", "definition": "Part of a line with a starting point that goes on forever in one direction." }
+        ]
+      },
+      {
+        "title": "Triangles",
+        "objective": "Find an unknown angle using the fact that a triangle's angles add up to 180°.",
+        "plan": ["Parts of a triangle", "Angle sum", "Kinds of triangles"],
+        "sections": [
+          { "heading": "Parts of a triangle", "text": "A triangle has three vertices, three sides and three angles." },
+          { "heading": "Angle sum", "text": "The interior angles of any triangle add up to 180°." },
+          { "heading": "Kinds of triangles", "text": "By angles: acute, right and obtuse triangles. By sides: scalene, isosceles and equilateral triangles." }
+        ],
+        "steps": [
+          "A triangle has three angles.",
+          "They always add up to 180°.",
+          "Unknown angle = 180° − the sum of the two known angles."
+        ],
+        "example": "Two angles of a triangle are 50° and 60°. The third angle = 180° − (50° + 60°) = 70°.",
+        "figures": [],
+        "glossary": [
+          { "term": "Isosceles triangle", "definition": "A triangle with two equal sides." }
+        ]
+      },
+      {
+        "title": "Perimeter and Area",
+        "objective": "Calculate the perimeter and area of a rectangle and a square.",
+        "plan": ["Perimeter", "Area"],
+        "sections": [
+          { "heading": "Perimeter", "text": "Perimeter is the total length of all sides of a shape. For a rectangle P = 2(a + b), for a square P = 4a." },
+          { "heading": "Area", "text": "Area is the amount of flat surface a shape covers. For a rectangle S = a·b, for a square S = a². Area is measured in square units, for example cm²." }
+        ],
+        "steps": [
+          "Perimeter is the sum of all sides.",
+          "Rectangle: P = 2(a + b).",
+          "Area is the inside of the shape.",
+          "Rectangle: S = a·b, measured in square units."
+        ],
+        "example": "A room is 5 m long and 4 m wide. P = 2(5 + 4) = 18 m. S = 5 · 4 = 20 m².",
+        "figures": [],
+        "glossary": [
+          { "term": "Square unit", "definition": "The area of a square with sides of one unit, for example 1 cm²." }
+        ]
+      }
+    ]
+  },
+  "english-a1": {
+    "title": "English A1",
+    "description": "For beginners: greetings, the verb to be and the Present Simple.",
+    "goals": ["Introduce yourself", "Use the verb to be correctly", "Make simple sentences in the Present Simple"],
+    "prerequisites": "Knowing the Latin alphabet.",
+    "lessons": [
+      {
+        "title": "Greetings and Introductions",
+        "objective": "Greet someone and briefly introduce yourself in English.",
+        "plan": ["Greeting words", "Introducing yourself"],
+        "sections": [
+          { "heading": "Greeting words", "text": "Hello — for any situation. Hi — informal. Good morning, good afternoon, good evening — depending on the time of day. Goodbye — when you leave." },
+          { "heading": "Introducing yourself", "text": "To say your name: My name is Aruzhan. Or: I'm Aruzhan. To say where you are from: I'm from Kazakhstan. When you meet someone: Nice to meet you." }
+        ],
+        "steps": [
+          "Say hello: Hello!",
+          "Say your name: My name is …",
+          "Say where you are from: I'm from Kazakhstan.",
+          "Finish politely: Nice to meet you!"
+        ],
+        "example": "— Hello! My name is Daniyar. I'm from Almaty. — Hi, Daniyar! I'm Aigerim. Nice to meet you!",
+        "figures": [],
+        "glossary": [
+          { "term": "Nice to meet you", "definition": "A polite phrase when you meet someone for the first time." }
+        ]
+      },
+      {
+        "title": "The Verb to be and Personal Pronouns",
+        "objective": "Use am, is and are correctly with personal pronouns.",
+        "plan": ["Personal pronouns", "am / is / are", "Negatives and questions"],
+        "sections": [
+          { "heading": "Personal pronouns", "text": "I, you, he, she, it, we, they. Use it for things and animals." },
+          { "heading": "am / is / are", "text": "I am. He / she / it is. You / we / they are. For example: I am a student. She is a teacher. They are friends." },
+          { "heading": "Negatives and questions", "text": "For a negative, add not: I am not tired. For a question, put the verb first: Are you a student? Is he at home?" }
+        ],
+        "steps": [
+          "Use am with I: I am.",
+          "Use is with he, she, it.",
+          "Use are with you, we, they.",
+          "Negative: put not after the verb.",
+          "Question: put the verb before the subject."
+        ],
+        "example": "We are in class. Is the teacher here? No, she is not here.",
+        "figures": [],
+        "glossary": [
+          { "term": "to be", "definition": "The verb with the forms am, is, are." }
+        ]
+      },
+      {
+        "title": "Present Simple",
+        "objective": "Make sentences about everyday actions in the Present Simple.",
+        "plan": ["When to use it", "-s in the third person", "Do / does"],
+        "sections": [
+          { "heading": "When to use it", "text": "The Present Simple is used for habits, repeated actions and general facts: I go to school every day. Water boils at 100 °C." },
+          { "heading": "-s in the third person", "text": "With he, she, it, add -s or -es to the verb: She reads. He watches TV." },
+          { "heading": "Do / does", "text": "Questions and negatives use the helper verb do or does: Do you like music? She does not (doesn't) play football. After does, the verb has no -s." }
+        ],
+        "steps": [
+          "A habit: I play chess.",
+          "He / she / it: add -s to the verb: She plays chess.",
+          "Question: Do you play? / Does she play?",
+          "Negative: I don't play. / She doesn't play."
+        ],
+        "example": "My brother gets up at 7. He drinks tea and goes to school. Does he like maths? Yes, he does.",
+        "figures": [],
+        "glossary": [
+          { "term": "Present Simple", "definition": "The present tense for habits and facts." }
+        ]
+      }
+    ]
+  }
+}

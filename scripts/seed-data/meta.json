@@ -1,0 +1,8 @@
+{
+  "chem-basics": { "subject": "chemistry", "level": "standard", "gradeFrom": 7, "gradeTo": 9, "lessons": [{ "minutes": 20, "labKey": "atom" }, { "minutes": 20 }, { "minutes": 25 }], "hasAccessibleLab": true },
+  "chem-reactions": { "subject": "chemistry", "level": "standard", "gradeFrom": 8, "gradeTo": 9, "lessons": [{ "minutes": 15 }, { "minutes": 25 }, { "minutes": 20 }] },
+  "physics-mechanics": { "subject": "physics", "level": "standard", "gradeFrom": 7, "gradeTo": 9, "lessons": [{ "minutes": 20 }, { "minutes": 25 }, { "minutes": 20 }] },
+  "algebra-equations": { "subject": "math", "level": "standard", "gradeFrom": 7, "gradeTo": 9, "lessons": [{ "minutes": 20 }, { "minutes": 25 }, { "minutes": 30 }] },
+  "geometry-basics": { "subject": "math", "level": "standard", "gradeFrom": 5, "gradeTo": 7, "lessons": [{ "minutes": 15 }, { "minutes": 20 }, { "minutes": 20 }] },
+  "english-a1": { "subject": "languages", "level": "standard", "gradeFrom": 5, "gradeTo": 11, "lessons": [{ "minutes": 15 }, { "minutes": 20 }, { "minutes": 20 }] }
+}

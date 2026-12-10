@@ -146,6 +146,14 @@ if [ "$USE_LOCAL_DB" = 1 ]; then
   dc up -d postgres redis
   for _ in $(seq 1 60); do dc exec -T postgres pg_isready -U edulab -d edulab >/dev/null 2>&1 && break; sleep 2; done
   dc exec -T postgres pg_isready -U edulab -d edulab >/dev/null || die "PostgreSQL did not start"
+  # Keep the database password in step with .env (also fixes a data volume left from an earlier setup).
+  # Runs over the container's local socket; the password is passed through the environment, not the command line.
+  PW_OK=0
+  for _ in $(seq 1 30); do
+    if dc exec -T -e NEWPW="$PG_PASS" postgres sh -c 'psql -v ON_ERROR_STOP=1 -U edulab -d edulab -q -c "ALTER USER edulab PASSWORD '"'"'$NEWPW'"'"'"' >/dev/null 2>&1; then PW_OK=1; break; fi
+    sleep 2
+  done
+  [ "$PW_OK" = 1 ] || die "Could not set the PostgreSQL password"
 fi
 
 say "Database migrations and seed"
@@ -159,7 +167,7 @@ dc up -d app nginx
 # ---------- 5. check ----------
 HEALTH=""
 for _ in $(seq 1 45); do
-  HEALTH="$(curl -sk --max-time 5 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/health" || true)"
+  HEALTH="$(curl -sk --noproxy "*" --max-time 5 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/health" || true)"
   grep -q '"status"' <<<"$HEALTH" && break; sleep 2
 done
 echo "health: ${HEALTH:-no answer}"

@@ -47,3 +47,6 @@ next-env.d.ts
 
 # local TLS certs
 /deploy/certs
+/deploy/acme
+/deploy/letsencrypt
+dump.rdb

@@ -3,7 +3,8 @@
  * - Seed courses belong to a system "content" user that cannot sign in.
  * - Courses are matched by slug and lessons by (course, position), so re-running updates
  *   seed text without touching anything a teacher created.
- * - Demo accounts are local only: never created when NODE_ENV=production.
+ * - Demo accounts are local only: never created when NODE_ENV=production, unless a public demo server
+ *   opts in with PUBLIC_DEMO_ACCOUNTS=true and its own SEED_DEMO_PASSWORD (12+ characters).
  */
 import { config } from "dotenv";
 config({ path: ".env.local" });
@@ -132,7 +133,12 @@ async function main() {
   }
 
   // 3. Local demo accounts, created through Better Auth (real password hashing).
-  const allowDemo = process.env.NODE_ENV !== "production" && process.env.SEED_DEMO_ACCOUNTS === "true";
+  // A public demo server (e.g. for competition judges) may opt in explicitly, but only with its own password.
+  const publicDemo = process.env.PUBLIC_DEMO_ACCOUNTS === "true";
+  if (publicDemo && (process.env.SEED_DEMO_PASSWORD ?? "").length < 12) {
+    throw new Error("PUBLIC_DEMO_ACCOUNTS=true needs SEED_DEMO_PASSWORD of at least 12 characters.");
+  }
+  const allowDemo = publicDemo || (process.env.NODE_ENV !== "production" && process.env.SEED_DEMO_ACCOUNTS === "true");
   if (!allowDemo) {
     console.log("demo accounts: skipped");
     return;
@@ -177,7 +183,7 @@ async function main() {
     await db.insert(schema.classMemberships).values({ classId, userId: uid }).onConflictDoNothing();
   }
 
-  console.log("\nLocal demo accounts (fictional, local development only):");
+  console.log(publicDemo ? "\nPublic demo accounts (fictional data):" : "\nLocal demo accounts (fictional, local development only):");
   console.log(`  learner@demo.edulab.local / ${learner.created ? demoPassword : "(unchanged)"}`);
   console.log(`  learner2@demo.edulab.local / ${learner2.created ? demoPassword : "(unchanged)"}`);
   console.log(`  teacher@demo.edulab.local / ${teacher.created ? demoPassword : "(unchanged)"}`);

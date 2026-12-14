@@ -68,10 +68,19 @@ if ($firstRun) {
 # 3. Build (first time) and database
 & docker image inspect edulab-app:latest edulab-tools:latest *> $null
 $haveImages = ($LASTEXITCODE -eq 0)
-if (-not $haveImages -or $args -contains '--rebuild') {
+# Rebuild automatically when the code changed (for example after copying a newer version over this folder).
+$stampFile = Join-Path $Root '.edulab-build-stamp'
+$files = @(Get-ChildItem -Recurse -File -Path (Join-Path $Root 'src'), (Join-Path $Root 'public'), (Join-Path $Root 'scripts'), (Join-Path $Root 'drizzle') -ErrorAction SilentlyContinue) +
+         @(Get-Item (Join-Path $Root 'package-lock.json'), (Join-Path $Root 'Dockerfile') -ErrorAction SilentlyContinue)
+$sig = ($files | Sort-Object FullName | ForEach-Object { $_.FullName.Substring($Root.Length) + ':' + $_.Length + ':' + $_.LastWriteTimeUtc.Ticks }) -join "`n"
+$sha = [System.Security.Cryptography.SHA256]::Create()
+$stamp = [System.BitConverter]::ToString($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($sig))) -replace '-', ''
+$oldStamp = if (Test-Path $stampFile) { (Get-Content $stampFile -Raw).Trim() } else { '' }
+if (-not $haveImages -or $stamp -ne $oldStamp -or $args -contains '--rebuild') {
   Say 'Building EduLab Campus (first time: 5-15 minutes, needs internet)'
   Dc --profile setup build app migrate
   if ($LASTEXITCODE -ne 0) { Fail 'Build failed. Check the internet connection and that Docker Desktop has at least 4 GB of memory (Settings > Resources), then run again.' }
+  [System.IO.File]::WriteAllText($stampFile, $stamp)
 }
 
 Say 'Starting the database'

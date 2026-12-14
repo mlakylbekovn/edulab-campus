@@ -51,3 +51,4 @@ next-env.d.ts
 /deploy/letsencrypt
 dump.rdb
 /EduLab-accounts.txt
+/.edulab-build-stamp

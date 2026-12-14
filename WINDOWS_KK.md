@@ -61,4 +61,4 @@ MAAS_MODEL=модель-атауы
 | «Docker Desktop did not start» | Docker Desktop-ты қолмен ашып, **Engine running** шыққанша күтіп, қайта басыңыз. |
 | «Build failed» | Интернетті тексеріңіз; Docker Desktop → Settings → Resources-та жадты кемінде 4 GB қойыңыз. |
 | Бет ашылмайды | Браузерге `http://localhost:3000` деп өзіңіз жазыңыз (https емес). |
-| Жаңа нұсқаға жаңарту | Жаңа файлдарды көшіріп, `EduLab-Start.bat --rebuild` (немесе `cmd` ішінде `EduLab-Start.bat --rebuild`). |
+| Жаңа нұсқаға жаңарту | Жаңа архивтің файлдарын осы қалтаның үстіне көшіріп, `EduLab-Start.bat` басыңыз: код өзгергенін өзі байқап, қайта жинайды (бірнеше минут). |

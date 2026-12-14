@@ -277,3 +277,8 @@ button.campus-tag:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -
 .campus-tag:focus-visible { outline: 3px solid #ffd24d; outline-offset: 2px; }
 [data-theme="contrast"] .campus-tag { background: #000; color: #fff; border-color: #fff; box-shadow: none; backdrop-filter: none; }
 [data-theme="contrast"] .campus-tag-active { background: #ffff00; color: #000; }
+.campus-stage:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.campus-pad-btn { min-width: 48px; min-height: 48px; padding: 0; font-size: 1.1rem; touch-action: none; background: rgb(255 255 255 / 0.9); color: #12142b; border-color: rgb(18 20 43 / 0.25); }
+.campus-pad-btn:hover:not(:disabled) { background: #ffffff; }
+.campus-kbd { margin-left: 0.25rem; padding: 0.05rem 0.4rem; border-radius: 0.4rem; font-size: 0.75rem; font-weight: 700; background: rgb(255 255 255 / 0.25); border: 1px solid rgb(255 255 255 / 0.5); }
+[data-theme="contrast"] .campus-pad-btn { background: #000; color: #fff; border-color: #fff; }

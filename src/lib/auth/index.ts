@@ -12,6 +12,17 @@ import type { SecondaryStorage } from "better-auth";
  * (`storeSessionInDatabase`), Better Auth falls back to the database.
  * A cache failure can never grant access to another user.
  */
+/** Per-process fallback counter used only while Redis is unreachable. */
+const memoryCounters = new Map<string, { n: number; until: number }>();
+function memoryIncrement(key: string, ttlSeconds: number) {
+  const now = Date.now();
+  const cur = memoryCounters.get(key);
+  const next = cur && cur.until > now ? { n: cur.n + 1, until: cur.until } : { n: 1, until: now + ttlSeconds * 1000 };
+  memoryCounters.set(key, next);
+  if (memoryCounters.size > 10_000) for (const [k, v] of memoryCounters) if (v.until <= now) memoryCounters.delete(k);
+  return next.n;
+}
+
 function redisStorage(): SecondaryStorage | undefined {
   const redis = getRedis();
   if (!redis) return undefined;
@@ -33,9 +44,14 @@ function redisStorage(): SecondaryStorage | undefined {
     },
     async increment(key, ttl) {
       const k = p + key;
-      const n = await redis.incr(k);
-      if (n === 1) await redis.expire(k, ttl);
-      return n;
+      try {
+        const n = await redis.incr(k);
+        if (n === 1) await redis.expire(k, ttl);
+        return n;
+      } catch {
+        // Redis is down: keep counting in this process, so sign-in still works and its rate limit still applies.
+        return memoryIncrement(k, ttl);
+      }
     },
     async set(key, value, ttl) {
       try {

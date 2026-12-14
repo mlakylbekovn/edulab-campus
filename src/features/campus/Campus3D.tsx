@@ -2,13 +2,15 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useT } from "@/lib/i18n/client";
 import { prefersReducedMotion } from "@/features/lab/webgl";
 import { BUILDINGS, type BuildingId } from "./buildings";
-import { buildingAnchor, Exterior } from "./scene/Exterior";
+import { buildingAnchor, Exterior, fadeOccluders } from "./scene/Exterior";
 import { Room, ROOM_ANCHORS, ROOM_CAMERA, type RoomKind, type RoomSpot } from "./scene/Rooms";
+import { campusWorld, roomWorld } from "./scene/walk";
+import { Walker, type WalkInput } from "./scene/Walker";
 
 const ROOMS: RoomKind[] = ["library", "lab", "hall", "ai"];
 
@@ -47,6 +49,10 @@ export function Campus3D({ active, names, rooms }: { active: BuildingId | null; 
   const router = useRouter();
   const animate = useMemo(() => !prefersReducedMotion(), []);
   const room = active && (ROOMS as string[]).includes(active) ? (active as RoomKind) : null;
+  const [mode, setMode] = useState<"walk" | "look">("walk");
+  const [near, setNear] = useState<string | null>(null);
+  const input = useRef<WalkInput>({ up: false, down: false, left: false, right: false });
+  const world = useMemo(() => (room ? roomWorld(room) : campusWorld()), [room]);
 
   const go = (href: string) => {
     resetCursor();
@@ -77,26 +83,93 @@ export function Campus3D({ active, names, rooms }: { active: BuildingId | null; 
       }));
   const els = useRef<(HTMLElement | null)[]>([]);
 
+  // What the character can do where it stands: enter a building or open a room object.
+  const nearAction: { text: string; run: (() => void) | null } | null = (() => {
+    if (!near || mode !== "walk") return null;
+    if (room) {
+      const spot = (rooms[room] ?? [])[Number(near)];
+      return spot ? { text: spot.label, run: spot.href ? () => go(spot.href!) : null } : null;
+    }
+    const b = BUILDINGS.find((x) => x.id === near);
+    if (!b) return null;
+    return b.interior ? { text: `${t("campus.enter")}: ${names[b.id]}`, run: () => pick(b) } : { text: names[b.id], run: null };
+  })();
+
+  const KEYS: Record<string, keyof WalkInput> = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+  const onKey = (e: React.KeyboardEvent, down: boolean) => {
+    if (mode !== "walk") return;
+    const dir = KEYS[e.code];
+    if (dir) {
+      e.preventDefault();
+      input.current[dir] = down;
+      return;
+    }
+    if (down && (e.code === "Enter" || e.code === "KeyE") && e.target === e.currentTarget && nearAction?.run) {
+      e.preventDefault();
+      nearAction.run();
+    }
+  };
+  const stopAll = () => {
+    input.current = { up: false, down: false, left: false, right: false };
+  };
+  const hold = (dir: keyof WalkInput) => ({
+    onPointerDown: (e: React.PointerEvent) => {
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      input.current[dir] = true;
+    },
+    onPointerUp: () => (input.current[dir] = false),
+    onPointerCancel: () => (input.current[dir] = false),
+    onLostPointerCapture: () => (input.current[dir] = false),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        input.current[dir] = true;
+      }
+    },
+    onKeyUp: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.stopPropagation();
+        input.current[dir] = false;
+      }
+    },
+  });
+
   return (
     <div className="space-y-2">
-      {room && (
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {room && (
           <button type="button" className="btn btn-sm btn-secondary" onClick={() => router.push("/campus?view=3d", { scroll: false })}>
             ← {t("campus.backToCampus")}
           </button>
-          <p className="text-sm text-muted">{t("campus.roomHint")}</p>
+        )}
+        <div role="group" aria-label={t("campus.mode")} className="flex gap-1">
+          <button type="button" className={`btn btn-sm ${mode === "walk" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "walk"} onClick={() => setMode("walk")}>
+            <span aria-hidden="true">🚶</span> {t("campus.mode.walk")}
+          </button>
+          <button type="button" className={`btn btn-sm ${mode === "look" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "look"} onClick={() => (stopAll(), setNear(null), setMode("look"))}>
+            <span aria-hidden="true">🔭</span> {t("campus.mode.look")}
+          </button>
         </div>
-      )}
+        {room && <p className="text-sm text-muted">{t("campus.roomHint")}</p>}
+      </div>
       <div
         role="group"
         aria-label={room ? t("campus.roomLabel", { name: names[room] }) : t("campus.canvasLabel")}
+        aria-describedby="campus-walk-hint"
+        tabIndex={mode === "walk" ? 0 : undefined}
+        onKeyDown={(e) => onKey(e, true)}
+        onKeyUp={(e) => onKey(e, false)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) stopAll();
+        }}
         className="campus-stage relative h-[min(70vh,540px)] w-full overflow-hidden rounded-2xl"
       >
         <Canvas
-          key={room ?? "campus"}
+          key={`${room ?? "campus"}-${mode}`}
           shadows
           dpr={[1, 1.75]}
-          frameloop={animate && (room === "lab" || room === "ai") ? "always" : "demand"}
+          frameloop={mode === "walk" || (animate && (room === "lab" || room === "ai")) ? "always" : "demand"}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: room === "ai" ? 1.1 : 1 }}
           camera={room ? { position: ROOM_CAMERA[room], fov: 45 } : { position: [0, 15, 21], fov: 40 }}
           onPointerMissed={resetCursor}
@@ -105,7 +178,8 @@ export function Campus3D({ active, names, rooms }: { active: BuildingId | null; 
             <>
               <color attach="background" args={[room === "ai" ? "#05071a" : "#dfe7f1"]} />
               <Room kind={room} spots={rooms[room] ?? []} onGo={go} animate={animate} />
-              <OrbitControls
+              {mode === "walk" && <Walker world={world} input={input} animate={animate} onNear={setNear} />}
+              {mode === "look" && <OrbitControls
                 makeDefault
                 target={[0, 1.2, -0.5]}
                 enablePan={false}
@@ -116,12 +190,16 @@ export function Campus3D({ active, names, rooms }: { active: BuildingId | null; 
                 maxPolarAngle={1.45}
                 minAzimuthAngle={-0.75}
                 maxAzimuthAngle={0.75}
-              />
+              />}
             </>
           ) : (
             <>
               <Exterior active={active} onPick={pick} />
-              <OrbitControls makeDefault target={[0, 0, -0.5]} enablePan={false} enableDamping minDistance={10} maxDistance={34} maxPolarAngle={1.25} />
+              {mode === "walk" ? (
+                <Walker world={world} input={input} animate={animate} onNear={setNear} onMove={fadeOccluders} />
+              ) : (
+                <OrbitControls makeDefault target={[0, 0, -0.5]} enablePan={false} enableDamping minDistance={10} maxDistance={34} maxPolarAngle={1.25} />
+              )}
             </>
           )}
           <LabelProjector labels={labels} els={els} />
@@ -158,8 +236,33 @@ export function Campus3D({ active, names, rooms }: { active: BuildingId | null; 
             ),
           )}
         </div>
+        {mode === "walk" && (
+          <>
+            {nearAction && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-28">
+                {nearAction.run ? (
+                  <button type="button" className="btn btn-primary btn-lg pointer-events-auto" onClick={nearAction.run}>
+                    {nearAction.text} <kbd className="campus-kbd" aria-hidden="true">Enter</kbd>
+                  </button>
+                ) : (
+                  <span className="campus-tag campus-tag-info">{nearAction.text}</span>
+                )}
+              </div>
+            )}
+            <div role="group" aria-label={t("campus.move")} className="campus-pad absolute bottom-3 right-3 grid grid-cols-3 gap-1">
+              <span />
+              <button type="button" className="btn btn-secondary campus-pad-btn" aria-label={t("campus.move.up")} {...hold("up")}>▲</button>
+              <span />
+              <button type="button" className="btn btn-secondary campus-pad-btn" aria-label={t("campus.move.left")} {...hold("left")}>◀</button>
+              <button type="button" className="btn btn-secondary campus-pad-btn" aria-label={t("campus.move.down")} {...hold("down")}>▼</button>
+              <button type="button" className="btn btn-secondary campus-pad-btn" aria-label={t("campus.move.right")} {...hold("right")}>▶</button>
+            </div>
+          </>
+        )}
       </div>
-      <p className="text-sm text-muted">{t("campus.controlsHint")}</p>
+      <p id="campus-walk-hint" className="text-sm text-muted">
+        {mode === "walk" ? t("campus.walkHint") : t("campus.controlsHint")}
+      </p>
     </div>
   );
 }

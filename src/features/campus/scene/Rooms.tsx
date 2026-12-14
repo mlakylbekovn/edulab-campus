@@ -12,7 +12,7 @@ type V3 = [number, number, number];
 
 /** Where the label of each object (in the order of the room's hotspots) floats in the room. */
 export const ROOM_ANCHORS: Record<RoomKind, V3[]> = {
-  lab: [[-1.4, 2.25, -2.6]],
+  lab: [[0, 2.25, -2.6]],
   library: [[-4, 2.95, -3.6], [-1.35, 3.3, -3.6], [1.35, 2.95, -3.6], [4, 3.3, -3.6]],
   hall: [[0, 3.3, -3.7]],
   ai: [[0, 2.85, 0]],
@@ -51,8 +51,9 @@ function Hot({ spot, onGo, children }: { spot?: RoomSpot; onGo: (href: string) =
 function Shell({ floor, wall, dark = false, windows = true }: { floor: THREE.Texture; wall: string; dark?: boolean; windows?: boolean }) {
   return (
     <group>
-      <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[W, D]} />
+      {/* the floor continues towards the viewer (corridor), so the walking camera never looks past its edge */}
+      <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 3]}>
+        <planeGeometry args={[W, D + 6]} />
         <meshStandardMaterial map={floor} roughness={dark ? 0.4 : 0.7} />
       </mesh>
       <mesh receiveShadow position={[0, WALL_H / 2, -D / 2]}>
@@ -183,7 +184,7 @@ function LabRoom({ spots, onGo, animate }: { spots: RoomSpot[]; onGo: (h: string
       </group>
       {/* lab benches with stools and flasks */}
       {[-0.6, 1.3].map((z, row) =>
-        [-2.6, 1.4].map((x, col) => (
+        [-2.3, 2.3].map((x, col) => (
           <group key={`${row}-${col}`} position={[x, 0, z]}>
             <mesh castShadow receiveShadow position={[0, 0.42, 0]}>
               <boxGeometry args={[2.8, 0.84, 0.8]} />
@@ -211,12 +212,12 @@ function LabRoom({ spots, onGo, animate }: { spots: RoomSpot[]; onGo: (h: string
         )),
       )}
       {/* teacher's desk with the interactive atom model */}
-      <Desk position={[-1.4, 0, -2.6]} size={[1.8, 0.8]} top="#e9edf2" />
+      <Desk position={[0, 0, -2.6]} size={[1.8, 0.8]} top="#e9edf2" />
       <Hot spot={spots[0]} onGo={onGo}>
-        <group position={[-1.4, 1.35, -2.6]} scale={1.8}>
+        <group position={[0, 1.35, -2.6]} scale={1.8}>
           <AtomModel animate={animate} />
         </group>
-        <mesh position={[-1.4, 0.82, -2.6]}>
+        <mesh position={[0, 0.82, -2.6]}>
           <cylinderGeometry args={[0.18, 0.22, 0.08, 24]} />
           <meshStandardMaterial color="#1f2937" metalness={0.5} roughness={0.3} />
         </mesh>

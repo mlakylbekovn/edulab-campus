@@ -1,6 +1,6 @@
 "use client";
 import { Instance, Instances, Sky } from "@react-three/drei";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { BUILDINGS, type BuildingId } from "../buildings";
 import { Bench, LampPost, Tree } from "./props";
@@ -235,12 +235,68 @@ function BuildingModel({ b, glow }: { b: Building; glow: number }) {
   );
 }
 
+/** Building groups by id, so the walking camera can fade the ones that hide the character. */
+const buildingGroups = new Map<string, THREE.Group>();
+const faded = new Set<string>();
+
+function setFaded(group: THREE.Group, on: boolean) {
+  group.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+    if (!m) return;
+    for (const mat of Array.isArray(m) ? m : [m]) {
+      if (on) {
+        mat.userData.origOpacity ??= mat.opacity;
+        mat.userData.origTransparent ??= mat.transparent;
+        mat.transparent = true;
+        mat.opacity = 0.18;
+        mat.depthWrite = false;
+      } else if (mat.userData.origOpacity !== undefined) {
+        mat.opacity = mat.userData.origOpacity;
+        mat.transparent = mat.userData.origTransparent;
+        mat.depthWrite = true;
+      }
+      mat.needsUpdate = true;
+    }
+  });
+}
+
+/** Fades every building that stands between the camera and the character (2D footprint test). */
+export function fadeOccluders(camX: number, camZ: number, px: number, pz: number) {
+  const dx = px - camX;
+  const dz = pz - camZ;
+  const len2 = dx * dx + dz * dz || 1;
+  for (const b of BUILDINGS) {
+    const [bx, bz] = b.position;
+    const t = Math.max(0, Math.min(1, ((bx - camX) * dx + (bz - camZ) * dz) / len2));
+    const cx = camX + dx * t;
+    const cz = camZ + dz * t;
+    const r = Math.max(b.size[0], b.size[1]) / 2 + 0.3;
+    const hit = Math.hypot(bx - cx, bz - cz) < r && t < 0.97;
+    const g = buildingGroups.get(b.id);
+    if (!g || hit === faded.has(b.id)) continue;
+    if (hit) faded.add(b.id);
+    else faded.delete(b.id);
+    setFaded(g, hit);
+  }
+}
+
 function BuildingNode({ b, active, onPick }: { b: Building; active: boolean; onPick: (b: Building) => void }) {
   const [hovered, setHovered] = useState(false);
+  const ref = useRef<THREE.Group>(null);
+  useEffect(() => {
+    const g = ref.current;
+    if (!g) return;
+    buildingGroups.set(b.id, g);
+    return () => {
+      buildingGroups.delete(b.id);
+      faded.delete(b.id);
+    };
+  }, [b.id]);
   const [x, z] = b.position;
   const rot = Math.atan2(-x, -z);
   return (
     <group
+      ref={ref}
       position={[x, 0, z]}
       rotation={[0, rot, 0]}
       onClick={(e) => {
@@ -262,22 +318,25 @@ function BuildingNode({ b, active, onPick }: { b: Building; active: boolean; onP
   );
 }
 
+/** Tree positions (deterministic), shared with the walking collision map. */
+export function treeSpots() {
+  const r = rng(42);
+  const out: { p: V3; s: number; t: number }[] = [];
+  while (out.length < 34) {
+    const x = (r() - 0.5) * 34;
+    const z = (r() - 0.5) * 28;
+    const nearBuilding = BUILDINGS.some((b) => Math.hypot(b.position[0] - x, b.position[1] - z) < 3.6);
+    const nearPath = Math.abs(x) < 1.4 || Math.abs(z) < 1.4 || Math.hypot(x, z) < 4.2;
+    if (!nearBuilding && !nearPath) out.push({ p: [x, 0, z] as V3, s: 0.8 + r() * 0.6, t: Math.floor(r() * 4) });
+  }
+  return out;
+}
+
 /** Grass, paths, plaza with a fountain, trees, lamps and benches. */
 function Grounds() {
   const grass = useMemo(() => grassTexture(), []);
   const paving = useMemo(() => pavingTexture(), []);
-  const trees = useMemo(() => {
-    const r = rng(42);
-    const out: { p: V3; s: number; t: number }[] = [];
-    while (out.length < 34) {
-      const x = (r() - 0.5) * 34;
-      const z = (r() - 0.5) * 28;
-      const nearBuilding = BUILDINGS.some((b) => Math.hypot(b.position[0] - x, b.position[1] - z) < 3.6);
-      const nearPath = Math.abs(x) < 1.4 || Math.abs(z) < 1.4 || Math.hypot(x, z) < 4.2;
-      if (!nearBuilding && !nearPath) out.push({ p: [x, 0, z], s: 0.8 + r() * 0.6, t: Math.floor(r() * 4) });
-    }
-    return out;
-  }, []);
+  const trees = useMemo(() => treeSpots(), []);
   const pathTiles = useMemo(() => {
     const t = paving.clone();
     t.needsUpdate = true;

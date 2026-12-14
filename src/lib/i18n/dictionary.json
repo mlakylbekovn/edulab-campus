@@ -641,7 +641,16 @@
     "campus.backToCampus": "Кампусқа оралу",
     "campus.roomHint": "Белгісі бар нысандарды басыңыз: олар сабаққа, зертханаға немесе AI-тьюторға апарады.",
     "campus.roomLabel": "Бөлменің 3D көрінісі: {name}. Нысандарды модельдегі батырмалармен немесе төмендегі тізімнен ашуға болады.",
-    "campus.controlsHint": "Айналдыру: тышқанмен сүйреңіз немесе саусақпен жылжытыңыз. Жақындату: дөңгелек немесе екі саусақ."
+    "campus.controlsHint": "Айналдыру: тышқанмен сүйреңіз немесе саусақпен жылжытыңыз. Жақындату: дөңгелек немесе екі саусақ.",
+    "campus.mode": "3D көрініс режимі",
+    "campus.mode.walk": "Жүру",
+    "campus.mode.look": "Шолу",
+    "campus.move": "Кейіпкерді жүргізу",
+    "campus.move.up": "Алға",
+    "campus.move.down": "Артқа",
+    "campus.move.left": "Солға",
+    "campus.move.right": "Оңға",
+    "campus.walkHint": "Кейіпкерді бағыт пернелерімен немесе W A S D арқылы жүргізіңіз (алдымен 3D аумағын басыңыз) немесе экрандағы көрсеткілерді басып ұстаңыз. Есікке не нысанға жақындағанда Enter басыңыз."
   },
   "ru": {
     "meta.title": "EduLab Campus — инклюзивная образовательная платформа с ИИ",
@@ -1285,7 +1294,16 @@
     "campus.backToCampus": "Назад в кампус",
     "campus.roomHint": "Нажмите на подписанные объекты: они ведут к уроку, лаборатории или AI-тьютору.",
     "campus.roomLabel": "3D-вид помещения: {name}. Объекты открываются кнопками на модели или из списка ниже.",
-    "campus.controlsHint": "Поворот: потяните мышью или пальцем. Приближение: колесо мыши или два пальца."
+    "campus.controlsHint": "Поворот: потяните мышью или пальцем. Приближение: колесо мыши или два пальца.",
+    "campus.mode": "Режим 3D-просмотра",
+    "campus.mode.walk": "Ходить",
+    "campus.mode.look": "Обзор",
+    "campus.move": "Управление персонажем",
+    "campus.move.up": "Вперёд",
+    "campus.move.down": "Назад",
+    "campus.move.left": "Влево",
+    "campus.move.right": "Вправо",
+    "campus.walkHint": "Ведите персонажа клавишами-стрелками или W A S D (сначала нажмите на 3D-область) либо удерживайте стрелки на экране. Подойдите к двери или объекту и нажмите Enter."
   },
   "en": {
     "meta.title": "EduLab Campus — Inclusive AI Learning Platform",
@@ -1929,6 +1947,15 @@
     "campus.backToCampus": "Back to campus",
     "campus.roomHint": "Select the labelled objects: they lead to a lesson, the lab or the AI tutor.",
     "campus.roomLabel": "3D view of the room: {name}. Open objects with the buttons on the model or from the list below.",
-    "campus.controlsHint": "Rotate: drag with the mouse or a finger. Zoom: mouse wheel or two fingers."
+    "campus.controlsHint": "Rotate: drag with the mouse or a finger. Zoom: mouse wheel or two fingers.",
+    "campus.mode": "3D view mode",
+    "campus.mode.walk": "Walk",
+    "campus.mode.look": "Look around",
+    "campus.move": "Move the character",
+    "campus.move.up": "Forward",
+    "campus.move.down": "Back",
+    "campus.move.left": "Left",
+    "campus.move.right": "Right",
+    "campus.walkHint": "Walk with the arrow keys or W A S D (select the 3D area first), or hold the on-screen arrows. Walk up to a door or an object and press Enter."
   }
 }

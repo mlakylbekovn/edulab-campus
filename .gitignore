@@ -50,3 +50,4 @@ next-env.d.ts
 /deploy/acme
 /deploy/letsencrypt
 dump.rdb
+/EduLab-accounts.txt

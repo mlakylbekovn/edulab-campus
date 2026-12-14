@@ -1,0 +1,49 @@
+# EduLab Campus on ONE computer (Windows / Mac / Linux with Docker Desktop), no domain, no TLS.
+# Started by EduLab-Start.bat (Windows). The app is reachable only from this computer: http://localhost:3000
+# Settings and generated passwords live in .env.local-app (never committed).
+name: edulab-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: edulab, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}", POSTGRES_DB: edulab }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+    networks: [edulab]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?}"]
+    restart: unless-stopped
+    networks: [edulab]
+
+  migrate:
+    profiles: [setup]
+    image: edulab-tools:latest
+    build: { context: ., target: tools }
+    env_file: .env.local-app
+    command: ["npm", "run", "db:migrate"]
+    networks: [edulab]
+
+  seed:
+    profiles: [setup]
+    image: edulab-tools:latest
+    build: { context: ., target: tools }
+    env_file: .env.local-app
+    command: ["npm", "run", "db:seed"]
+    networks: [edulab]
+
+  app:
+    image: edulab-app:latest
+    build: { context: ., target: runner }
+    env_file: .env.local-app
+    depends_on: [postgres, redis]
+    ports: ["127.0.0.1:3000:3000"] # this computer only
+    restart: unless-stopped
+    networks: [edulab]
+
+networks:
+  edulab: {}
+
+volumes:
+  pgdata: {}

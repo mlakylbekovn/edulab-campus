@@ -85,7 +85,9 @@ export const auth = betterAuth({
     // Client IP for rate limiting comes from a header that OUR nginx overwrites
     // (`proxy_set_header X-Real-IP $remote_addr`). The app port must not be reachable directly.
     ipAddress: { ipAddressHeaders: (process.env.AUTH_IP_HEADER ?? "x-real-ip").split(",").map((h) => h.trim().toLowerCase()) },
-    useSecureCookies: process.env.NODE_ENV === "production",
+    // Secure cookies in production. The single-computer launcher (http://localhost, no TLS) turns them off
+    // with AUTH_SECURE_COOKIES=false; it binds the app to 127.0.0.1 only.
+    useSecureCookies: process.env.AUTH_SECURE_COOKIES ? process.env.AUTH_SECURE_COOKIES === "true" : process.env.NODE_ENV === "production",
     defaultCookieAttributes: { sameSite: "lax", httpOnly: true },
   },
   databaseHooks: {

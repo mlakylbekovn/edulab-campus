@@ -1,0 +1,187 @@
+#!/usr/bin/env bash
+# EduLab Campus — one-command deployment on a single Huawei Cloud ECS (Ubuntu 22.04 / 24.04).
+#
+#   sudo bash deploy/huawei-ecs.sh
+#
+# What it does (safe to run again; existing secrets and data are kept):
+#   1. installs Docker + Compose (and a swap file on small servers, so the build fits in memory);
+#   2. writes .env with fresh random secrets (never printed, never committed);
+#   3. gets a free HTTPS certificate from Let's Encrypt for DOMAIN
+#      (default: <public-ip>.sslip.io, which needs no DNS setup); falls back to self-signed;
+#   4. starts PostgreSQL + Redis in Docker (or uses RDS / DCS if DATABASE_URL / REDIS_URL are given);
+#   5. builds the app, runs migrations and the seed, starts app + nginx, checks /api/health.
+#
+# Optional settings (environment variables):
+#   DOMAIN=edulab.example.com         your own domain (its A record must point to this ECS's EIP)
+#   LE_EMAIL=you@example.com          e-mail for Let's Encrypt expiry notices
+#   DATABASE_URL=postgres://...       Huawei Cloud RDS for PostgreSQL (private address in the VPC)
+#   REDIS_URL=redis://:pass@host:6379 Huawei Cloud DCS for Redis (private address in the VPC)
+#   MAAS_BASE_URL / MAAS_API_KEY / MAAS_MODEL   ModelArts Studio (MaaS), OpenAI-compatible; without them AI is shown as unavailable
+#   PUBLIC_DEMO_ACCOUNTS=true|false   create fictional demo learner/teacher accounts (default: true)
+#
+# Before running: in the ECS Security Group allow inbound TCP 80 and 443 (and 22 only from your own IP).
+set -Eeuo pipefail
+
+say()  { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
+warn() { printf '\033[1;33m!! %s\033[0m\n' "$*"; }
+die()  { printf '\033[1;31mxx %s\033[0m\n' "$*" >&2; exit 1; }
+trap 'die "Failed at line $LINENO. Fix the problem above and run the script again: it continues where it can."' ERR
+
+[ "$(id -u)" -eq 0 ] || die "Run as root: sudo bash deploy/huawei-ecs.sh"
+REPO_URL="${REPO_URL:-https://github.com/mlakylbekovn/edulab-campus.git}"
+APP_DIR="${APP_DIR:-/opt/edulab-campus}"
+
+# ---------- 0. code ----------
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
+if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/../docker-compose.yml" ]; then
+  APP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+else
+  command -v git >/dev/null || { apt-get update -qq && apt-get install -y -qq git; }
+  if [ -d "$APP_DIR/.git" ]; then git -C "$APP_DIR" pull --ff-only; else git clone --depth 1 "$REPO_URL" "$APP_DIR"; fi
+fi
+cd "$APP_DIR"
+say "Project folder: $APP_DIR"
+
+# ---------- 1. Docker, swap ----------
+if ! docker compose version >/dev/null 2>&1; then
+  say "Installing Docker"
+  apt-get update -qq
+  apt-get install -y -qq ca-certificates curl openssl >/dev/null
+  if ! apt-get install -y -qq docker.io docker-compose-v2 >/dev/null 2>&1; then
+    curl -fsSL https://get.docker.com | sh
+  fi
+  systemctl enable --now docker
+fi
+docker compose version >/dev/null || die "Docker Compose is not available"
+command -v openssl >/dev/null || apt-get install -y -qq openssl >/dev/null
+
+MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+if [ "$MEM_MB" -lt 3800 ] && ! swapon --show | grep -q /swapfile; then
+  say "Adding a 4 GB swap file (RAM ${MEM_MB} MB is small for the build)"
+  fallocate -l 4G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=4096
+  chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# ---------- 2. address and .env ----------
+PUBLIC_IP="$(curl -fsS --max-time 5 https://api.ipify.org || curl -fsS --max-time 5 https://ifconfig.me || true)"
+if [ -z "${DOMAIN:-}" ]; then
+  [ -n "$PUBLIC_IP" ] || die "Could not detect the public IP. Bind an EIP to this ECS or set DOMAIN=..."
+  DOMAIN="${PUBLIC_IP//./-}.sslip.io"
+fi
+say "Public address: https://$DOMAIN"
+
+getenv() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- || true; }
+rand()   { openssl rand -hex "${1:-24}"; }
+USE_LOCAL_DB=1; [ -n "${DATABASE_URL:-$(getenv DATABASE_URL | grep -v '@postgres:' || true)}" ] && USE_LOCAL_DB=0
+
+PG_PASS="$(getenv POSTGRES_PASSWORD)"; PG_PASS="${PG_PASS:-$(rand 18)}"
+RD_PASS="$(getenv REDIS_PASSWORD)";    RD_PASS="${RD_PASS:-$(rand 18)}"
+AUTH_SECRET="$(getenv BETTER_AUTH_SECRET)"; AUTH_SECRET="${AUTH_SECRET:-$(rand 32)}"
+DEMO_PASS="$(getenv SEED_DEMO_PASSWORD)";   DEMO_PASS="${DEMO_PASS:-Demo-$(rand 5)}"
+PUBLIC_DEMO="${PUBLIC_DEMO_ACCOUNTS:-$(getenv PUBLIC_DEMO_ACCOUNTS)}"; PUBLIC_DEMO="${PUBLIC_DEMO:-true}"
+if [ "$USE_LOCAL_DB" = 1 ]; then
+  DB_URL="postgres://edulab:${PG_PASS}@postgres:5432/edulab"
+  RD_URL="redis://:${RD_PASS}@redis:6379"
+else
+  DB_URL="${DATABASE_URL:-$(getenv DATABASE_URL)}"
+  RD_URL="${REDIS_URL:-$(getenv REDIS_URL)}"
+fi
+M_URL="${MAAS_BASE_URL:-$(getenv MAAS_BASE_URL)}"; M_KEY="${MAAS_API_KEY:-$(getenv MAAS_API_KEY)}"; M_MODEL="${MAAS_MODEL:-$(getenv MAAS_MODEL)}"
+
+umask 077
+cat > .env <<EOF
+# Generated by deploy/huawei-ecs.sh — contains secrets, never commit or share this file.
+NODE_ENV=production
+DATABASE_URL=${DB_URL}
+REDIS_URL=${RD_URL}
+POSTGRES_PASSWORD=${PG_PASS}
+REDIS_PASSWORD=${RD_PASS}
+BETTER_AUTH_SECRET=${AUTH_SECRET}
+BETTER_AUTH_URL=https://${DOMAIN}
+AUTH_IP_HEADER=x-real-ip
+MAAS_BASE_URL=${M_URL}
+MAAS_API_KEY=${M_KEY}
+MAAS_MODEL=${M_MODEL}
+AI_RATE_LIMIT_PER_HOUR=40
+SEED_DEMO_ACCOUNTS=false
+PUBLIC_DEMO_ACCOUNTS=${PUBLIC_DEMO}
+SEED_DEMO_PASSWORD=${DEMO_PASS}
+EOF
+umask 022
+say ".env written (secrets kept between runs)"
+
+PROFILE_ARGS=(); [ "$USE_LOCAL_DB" = 1 ] && PROFILE_ARGS=(--profile local-db)
+dc() { docker compose "${PROFILE_ARGS[@]}" "$@"; }
+
+# ---------- 3. HTTPS certificate ----------
+mkdir -p deploy/certs deploy/acme deploy/letsencrypt
+CERT_SUBJECT="$(openssl x509 -in deploy/certs/fullchain.pem -noout -subject 2>/dev/null || true)"
+ISSUER="$(openssl x509 -in deploy/certs/fullchain.pem -noout -issuer 2>/dev/null || true)"
+if ! grep -q "$DOMAIN" <<<"$CERT_SUBJECT" || ! grep -qi "let's encrypt" <<<"$ISSUER"; then
+  say "Requesting a Let's Encrypt certificate for $DOMAIN"
+  docker compose stop nginx >/dev/null 2>&1 || true
+  EMAIL_ARGS=(--register-unsafely-without-email); [ -n "${LE_EMAIL:-}" ] && EMAIL_ARGS=(-m "$LE_EMAIL")
+  if docker run --rm -p 80:80 -v "$PWD/deploy/letsencrypt:/etc/letsencrypt" certbot/certbot \
+       certonly --standalone --non-interactive --agree-tos "${EMAIL_ARGS[@]}" -d "$DOMAIN"; then
+    cp -L "deploy/letsencrypt/live/$DOMAIN/fullchain.pem" deploy/certs/fullchain.pem
+    cp -L "deploy/letsencrypt/live/$DOMAIN/privkey.pem" deploy/certs/privkey.pem
+  else
+    warn "Let's Encrypt failed (is TCP 80 open in the Security Group?). Using a self-signed certificate: browsers will show a warning."
+    openssl req -x509 -nodes -newkey rsa:2048 -days 90 -keyout deploy/certs/privkey.pem -out deploy/certs/fullchain.pem \
+      -subj "/CN=$DOMAIN" -addext "subjectAltName=DNS:$DOMAIN" 2>/dev/null
+  fi
+fi
+cat > /etc/cron.d/edulab-cert-renew <<EOF
+# Renews the Let's Encrypt certificate through nginx (webroot) and reloads nginx.
+17 3 * * 1 root cd $APP_DIR && [ -d deploy/letsencrypt/live/$DOMAIN ] && docker run --rm -v $APP_DIR/deploy/letsencrypt:/etc/letsencrypt -v $APP_DIR/deploy/acme:/var/www/certbot certbot/certbot renew --webroot -w /var/www/certbot -q && cp -L deploy/letsencrypt/live/$DOMAIN/fullchain.pem deploy/certs/ && cp -L deploy/letsencrypt/live/$DOMAIN/privkey.pem deploy/certs/ && docker compose exec -T nginx nginx -s reload
+EOF
+
+# ---------- 4. build, database, start ----------
+say "Building images (first time: 5–15 minutes)"
+dc --profile setup build app migrate
+
+if [ "$USE_LOCAL_DB" = 1 ]; then
+  say "Starting PostgreSQL and Redis"
+  dc up -d postgres redis
+  for _ in $(seq 1 60); do dc exec -T postgres pg_isready -U edulab -d edulab >/dev/null 2>&1 && break; sleep 2; done
+  dc exec -T postgres pg_isready -U edulab -d edulab >/dev/null || die "PostgreSQL did not start"
+  # Keep the database password in step with .env (also fixes a data volume left from an earlier setup).
+  # Runs over the container's local socket; the password is passed through the environment, not the command line.
+  PW_OK=0
+  for _ in $(seq 1 30); do
+    if dc exec -T -e NEWPW="$PG_PASS" postgres sh -c 'psql -v ON_ERROR_STOP=1 -U edulab -d edulab -q -c "ALTER USER edulab PASSWORD '"'"'$NEWPW'"'"'"' >/dev/null 2>&1; then PW_OK=1; break; fi
+    sleep 2
+  done
+  [ "$PW_OK" = 1 ] || die "Could not set the PostgreSQL password"
+fi
+
+say "Database migrations and seed"
+dc --profile setup run --rm migrate
+dc --profile setup run --rm seed > /tmp/edulab-seed.log 2>&1 || { cat /tmp/edulab-seed.log; die "Seed failed"; }
+grep -E '^course |demo accounts' /tmp/edulab-seed.log || true
+
+say "Starting the app and nginx"
+dc up -d app nginx
+
+# ---------- 5. check ----------
+HEALTH=""
+for _ in $(seq 1 45); do
+  HEALTH="$(curl -sk --noproxy "*" --max-time 5 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/health" || true)"
+  grep -q '"status"' <<<"$HEALTH" && break; sleep 2
+done
+echo "health: ${HEALTH:-no answer}"
+grep -q '"ok"' <<<"$HEALTH" || warn "Not fully healthy yet. Logs: docker compose logs --tail=100 app"
+
+say "Done"
+echo "  Open:  https://$DOMAIN"
+[ -n "$M_KEY" ] || echo "  AI:    MAAS_* is not set, so the AI tutor and AI quiz show 'unavailable'. Set them and run the script again."
+if [ "$PUBLIC_DEMO" = true ]; then
+  echo "  Demo accounts (fictional data):"
+  echo "    learner@demo.edulab.local   teacher@demo.edulab.local   password: $DEMO_PASS"
+  ADMIN_LINE="$(grep -o 'admin@demo.edulab.local / [^ ]*' /tmp/edulab-seed.log || true)"
+  [ -n "$ADMIN_LINE" ] && echo "    $ADMIN_LINE  (shown once — save it)"
+  echo "    group join code: DEMO-7A"
+fi
+rm -f /tmp/edulab-seed.log
+echo "  Remember: Security Group must allow inbound TCP 80 and 443."

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { signIn } from "./helpers";
 
-const pages = ["/home", "/catalog", "/courses/chem-basics", "/achievements", "/profile", "/lab/atom", "/campus?enter=lab", "/offline-library"];
+const pages = ["/home", "/catalog", "/courses/chem-basics", "/achievements", "/profile", "/lab/atom", "/campus?enter=lab", "/campus?view=3d", "/campus?enter=library&view=3d", "/offline-library"];
 
 for (const theme of ["dark", "light", "contrast"] as const) {
   test(`@a11y axe WCAG A/AA, ${theme} theme, 320 px reflow`, async ({ page, context, baseURL }) => {

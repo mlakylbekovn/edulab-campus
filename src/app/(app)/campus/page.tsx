@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BUILDINGS, type BuildingId } from "@/features/campus/buildings";
 import { CampusOverview } from "@/features/campus/CampusOverview";
-import { resolveHotspots } from "@/features/campus/server";
+import { resolveHotspots, type Hotspot } from "@/features/campus/server";
+import type { RoomSpot } from "@/features/campus/scene/Rooms";
 import { requireUser } from "@/lib/auth/session";
 import { getT } from "@/lib/i18n/server";
 import type { TKey } from "@/lib/i18n/translate";
@@ -12,19 +13,29 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("campus.title") };
 }
 
-export default async function CampusPage({ searchParams }: { searchParams: Promise<{ enter?: string }> }) {
+export default async function CampusPage({ searchParams }: { searchParams: Promise<{ enter?: string; view?: string }> }) {
   const user = await requireUser();
   const { t, locale } = await getT();
-  const { enter } = await searchParams;
+  const { enter, view } = await searchParams;
   const active = BUILDINGS.find((b) => b.id === enter)?.id ?? null;
   const hotspots = await resolveHotspots(user, locale);
+  const spotLabel = (h: Hotspot) =>
+    h.key === "shelf" ? t("hs.shelf", { subject: t(`subject.${h.subject}` as TKey) }) : h.key === "board" ? t("hs.board") : h.key === "atom" ? t("hs.atom") : t("hs.hologram");
+  const rooms = Object.fromEntries(
+    BUILDINGS.map((b) => [b.id, (hotspots[b.id] ?? []).map((h) => ({ label: spotLabel(h) + (h.detail ? `: ${h.detail}` : ""), href: h.href }))]),
+  ) as Record<BuildingId, RoomSpot[]>;
 
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold">{t("campus.title")}</h1>
       <p className="prose-read text-muted">{t("campus.intro")}</p>
 
-      <CampusOverview active={active} names={Object.fromEntries(BUILDINGS.map((b) => [b.id, t(`bld.${b.id}` as TKey)])) as Record<BuildingId, string>} />
+      <CampusOverview
+        active={active}
+        names={Object.fromEntries(BUILDINGS.map((b) => [b.id, t(`bld.${b.id}` as TKey)])) as Record<BuildingId, string>}
+        rooms={rooms}
+        view3d={view === "3d"}
+      />
 
       <ul className="grid gap-3 md:grid-cols-2">
         {BUILDINGS.map((b) => {
@@ -53,8 +64,7 @@ export default async function CampusPage({ searchParams }: { searchParams: Promi
                   <h3 className="font-semibold">{t("campus.hotspots")}</h3>
                   <ul className="mt-1 space-y-2">
                     {hs.map((h, i) => {
-                      const label =
-                        h.key === "shelf" ? t("hs.shelf", { subject: t(`subject.${h.subject}` as TKey) }) : h.key === "board" ? t("hs.board") : h.key === "atom" ? t("hs.atom") : t("hs.hologram");
+                      const label = spotLabel(h);
                       return (
                         <li key={i}>
                           {h.href ? (

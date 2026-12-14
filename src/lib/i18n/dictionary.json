@@ -637,7 +637,11 @@
     "off.pageText": "Бұл бет интернетсіз қолжетімсіз. Алдын ала сақталған курстарды офлайн кітапханадан оқуға болады.",
     "off.savedAt": "Сақталған уақыты: {date}",
     "off.version": "Нұсқа {v}",
-    "auth.errorRateLimit": "Тым көп әрекет. {n} секунд күтіп, қайта көріңіз."
+    "auth.errorRateLimit": "Тым көп әрекет. {n} секунд күтіп, қайта көріңіз.",
+    "campus.backToCampus": "Кампусқа оралу",
+    "campus.roomHint": "Белгісі бар нысандарды басыңыз: олар сабаққа, зертханаға немесе AI-тьюторға апарады.",
+    "campus.roomLabel": "Бөлменің 3D көрінісі: {name}. Нысандарды модельдегі батырмалармен немесе төмендегі тізімнен ашуға болады.",
+    "campus.controlsHint": "Айналдыру: тышқанмен сүйреңіз немесе саусақпен жылжытыңыз. Жақындату: дөңгелек немесе екі саусақ."
   },
   "ru": {
     "meta.title": "EduLab Campus — инклюзивная образовательная платформа с ИИ",
@@ -1277,7 +1281,11 @@
     "off.pageText": "Эта страница недоступна без интернета. Сохранённые заранее курсы можно читать в офлайн-библиотеке.",
     "off.savedAt": "Сохранено: {date}",
     "off.version": "Версия {v}",
-    "auth.errorRateLimit": "Слишком много попыток. Подождите {n} с и попробуйте снова."
+    "auth.errorRateLimit": "Слишком много попыток. Подождите {n} с и попробуйте снова.",
+    "campus.backToCampus": "Назад в кампус",
+    "campus.roomHint": "Нажмите на подписанные объекты: они ведут к уроку, лаборатории или AI-тьютору.",
+    "campus.roomLabel": "3D-вид помещения: {name}. Объекты открываются кнопками на модели или из списка ниже.",
+    "campus.controlsHint": "Поворот: потяните мышью или пальцем. Приближение: колесо мыши или два пальца."
   },
   "en": {
     "meta.title": "EduLab Campus — Inclusive AI Learning Platform",
@@ -1869,7 +1877,7 @@
     "campus.view3d": "3D campus overview",
     "campus.open3d": "Open 3D overview",
     "campus.close3d": "Close 3D overview",
-    "campus.canvasLabel": "3D campus overview. To enter a building, choose it in the list below or on the model.",
+    "campus.canvasLabel": "3D campus. Select a building or its label to go inside; the same rooms are in the list below.",
     "bld.library": "Library",
     "bld.library.desc": "Shelves of courses by subject.",
     "bld.lab": "Laboratory",
@@ -1917,6 +1925,10 @@
     "off.pageText": "This page needs the internet. Courses you saved earlier can be read in the offline library.",
     "off.savedAt": "Saved: {date}",
     "off.version": "Version {v}",
-    "auth.errorRateLimit": "Too many attempts. Wait {n} seconds and try again."
+    "auth.errorRateLimit": "Too many attempts. Wait {n} seconds and try again.",
+    "campus.backToCampus": "Back to campus",
+    "campus.roomHint": "Select the labelled objects: they lead to a lesson, the lab or the AI tutor.",
+    "campus.roomLabel": "3D view of the room: {name}. Open objects with the buttons on the model or from the list below.",
+    "campus.controlsHint": "Rotate: drag with the mouse or a finger. Zoom: mouse wheel or two fingers."
   }
 }

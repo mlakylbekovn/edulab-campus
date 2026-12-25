@@ -44,7 +44,7 @@ export default async function ProfilePage() {
           {initials}
         </span>
         <div>
-          <h1 className="text-2xl font-extrabold">{user.name}</h1>
+          <h1 className="text-3xl font-extrabold">{user.name}</h1>
           <p className="text-muted">{user.email}</p>
           <p className="text-sm">
             {t("profile.roles")}: {user.roles.map((r) => t(roleKey(r))).join(", ")} · {t("common.points", { n: points.total })}

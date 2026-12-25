@@ -14,7 +14,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const { t } = await getT();
   const { next } = await searchParams;
   return (
-    <div className="card p-5">
+    <div className="card p-5 sm:p-7">
       <h1 className="mb-4 text-2xl font-extrabold">{t("auth.signInTitle")}</h1>
       <AuthForm mode="sign-in" next={typeof next === "string" ? next : undefined} />
     </div>

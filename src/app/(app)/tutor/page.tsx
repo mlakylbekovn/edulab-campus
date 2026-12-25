@@ -35,10 +35,10 @@ export default async function TutorPage({ searchParams }: { searchParams: Promis
     : [];
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">{t("tutor.title")}</h1>
+    <div className="max-w-4xl space-y-4">
+      <h1 className="text-3xl font-extrabold">{t("tutor.title")}</h1>
       {lessons.length > 0 && (
-        <nav aria-label={t("tutor.chooseLesson")} className="card p-3">
+        <nav aria-label={t("tutor.chooseLesson")} className="card p-4">
           <p className="mb-2 font-semibold">{t("tutor.chooseLesson")}</p>
           <ul className="flex flex-wrap gap-2">
             {lessons.map((l) => (
@@ -51,7 +51,7 @@ export default async function TutorPage({ searchParams }: { searchParams: Promis
           </ul>
         </nav>
       )}
-      <TutorChat key={lessonId ?? "general"} lessonId={lessonId} aiAvailable={isAiConfigured()} />
+      <TutorChat key={lessonId ?? "general"} lessonId={lessonId} aiAvailable={isAiConfigured()} titled={false} />
     </div>
   );
 }

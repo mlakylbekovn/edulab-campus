@@ -23,7 +23,7 @@ export default async function LabPage({ params, searchParams }: { params: Promis
   if (!lessonId)
     return (
       <div className="card space-y-3 p-5">
-        <h1 className="text-2xl font-extrabold">{t("lab.title")}</h1>
+        <h1 className="text-3xl font-extrabold">{t("lab.title")}</h1>
         <p>{t("campus.missing", { reason: t("campus.labLocked") })}</p>
         <Link href="/courses/chem-basics" className="btn btn-primary">
           {t("catalog.open")}

@@ -1,5 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
+import Image from "next/image";
+import { Box } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n/client";
 import { hasWebGL } from "@/features/lab/webgl";
@@ -32,18 +34,24 @@ export function CampusOverview({
   }, [active, view3d]);
 
   return (
-    <section aria-labelledby="campus-3d" className="card space-y-2 p-4">
-      <h2 id="campus-3d" className="font-bold">
+    <section aria-labelledby="campus-3d" className="hero space-y-3 p-4 sm:p-6">
+      <h2 id="campus-3d" className="text-xl font-bold">
         {t("campus.view3d")}
       </h2>
       {!webgl ? (
         <p className="text-sm">{t("lab.noWebgl")}</p>
       ) : (
         <>
-          <button type="button" className="btn btn-sm btn-secondary" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <button type="button" className={`btn ${open ? "btn-sm btn-secondary" : "btn-primary btn-lg"}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            {!open && <Box aria-hidden="true" size={20} />}
             {open ? t("campus.close3d") : t("campus.open3d")}
           </button>
-          <p className="text-sm text-muted">{t("lab.load3dNote")}</p>
+          {!open && (
+            <>
+              <p className="text-sm text-muted">{t("lab.load3dNote")}</p>
+              <Image src="/images/campus.webp" alt="" width={1280} height={765} className="photo cover !h-auto aspect-[16/9] rounded-2xl sm:aspect-[21/9]" />
+            </>
+          )}
           {open && <Campus3D active={active} names={names} rooms={rooms} />}
         </>
       )}

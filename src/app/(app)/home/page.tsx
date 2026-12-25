@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Bot, Building2, CloudDownload, ArrowRight } from "lucide-react";
+import { SubjectCover } from "@/components/ui/SubjectCover";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { NotificationsList } from "@/features/teacher/NotificationsList";
 import { ProfileCard } from "@/features/learning/components/ProfileCard";
@@ -40,6 +42,8 @@ export default async function HomePage() {
   const doneLessons = cont.reduce((s, c) => s + c.done, 0);
   const firstName = user.name.split(" ")[0];
 
+  const nextUp = cont.find((c) => c.nextLesson)?.nextLesson ?? null;
+
   const statItems = [
     { label: t("home.stats.courses"), value: stats.courses },
     { label: t("home.stats.lessons"), value: stats.completed },
@@ -50,34 +54,45 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby="greeting">
-        <h1 id="greeting" className="text-2xl font-extrabold sm:text-3xl">
-          {t(greetKey, { name: firstName })}
-        </h1>
-        {totalLessons > 0 && (
-          <div className="mt-3 max-w-xl">
-            <ProgressBar value={doneLessons} max={totalLessons} label={t("home.overall")} text={`${doneLessons} / ${totalLessons}`} />
+      <section aria-labelledby="greeting" className="hero grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="p-6 sm:p-8 lg:self-center">
+          <h1 id="greeting" className="text-3xl font-extrabold leading-tight sm:text-4xl">
+            {t(greetKey, { name: firstName })}
+          </h1>
+          {totalLessons > 0 && (
+            <div className="mt-5 max-w-md">
+              <ProgressBar value={doneLessons} max={totalLessons} label={t("home.overall")} text={`${doneLessons} / ${totalLessons}`} />
+            </div>
+          )}
+          <div className="mt-6 flex flex-wrap gap-3">
+            {nextUp && (
+              <Link href={`/lessons/${nextUp.id}`} className="btn btn-primary btn-lg">
+                {t("home.nextLesson", { title: nextUp.title })}
+                <ArrowRight aria-hidden="true" size={18} />
+              </Link>
+            )}
+            <Link href="/campus?view=3d" className="btn btn-secondary btn-lg">
+              <Building2 aria-hidden="true" size={18} />
+              {t("home.openCampus")}
+            </Link>
           </div>
-        )}
+        </div>
+        <Image src="/images/campus.webp" alt="" width={1280} height={765} priority className="photo cover max-lg:aspect-[21/9]" />
       </section>
 
       <section aria-labelledby="stats">
         <h2 id="stats" className="sr-only">
           {t("home.stats")}
         </h2>
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <dl className="card grid grid-cols-2 gap-x-4 gap-y-4 p-5 sm:grid-cols-5">
           {statItems.map((s) => (
-            <div key={s.label} className="card p-3">
+            <div key={s.label} className="max-sm:last:col-span-2">
               <dt className="text-sm text-muted">{s.label}</dt>
-              <dd className="text-2xl font-extrabold">{formatNumber(locale, s.value)}</dd>
+              <dd className="text-3xl font-extrabold leading-tight">{formatNumber(locale, s.value)}</dd>
             </div>
           ))}
         </dl>
       </section>
-
-      {!profile?.onboardingDone && <ProfileCard />}
-
-      {notes.length > 0 && <NotificationsList items={notes.map((n) => ({ id: n.id, kind: n.kind, payload: n.payload, readAt: null }))} />}
 
       {assignments.length > 0 && (
         <section aria-labelledby="assignments" className="card p-4">
@@ -115,9 +130,11 @@ export default async function HomePage() {
             </Link>
           </div>
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid gap-5 md:grid-cols-2">
             {cont.map((c) => (
-              <li key={c.slug} className="card p-4">
+              <li key={c.slug} className="card course-card grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <SubjectCover subject={c.subject} className="h-full" />
+                <div className="col-start-2 p-4 sm:p-5">
                 <p className="text-sm text-muted">{t(`subject.${c.subject}`)}</p>
                 <h3 className="text-lg font-bold">
                   <Link href={`/courses/${c.slug}`} className="hover:underline">
@@ -127,7 +144,7 @@ export default async function HomePage() {
                 <div className="mt-2">
                   <ProgressBar value={c.done} max={c.total} label={t("course.progress", { done: c.done, total: c.total })} text={`${c.total ? Math.round((c.done / c.total) * 100) : 0}%`} />
                 </div>
-                {c.nextLesson ? (
+                {c.nextLesson && c.nextLesson.id === nextUp?.id ? null : c.nextLesson ? (
                   <Link href={`/lessons/${c.nextLesson.id}`} className="btn btn-primary btn-sm mt-3">
                     {t("home.nextLesson", { title: c.nextLesson.title })}
                     <ArrowRight aria-hidden="true" size={16} />
@@ -135,11 +152,19 @@ export default async function HomePage() {
                 ) : (
                   <p className="mt-3 font-semibold text-success">{t("home.courseDone")}</p>
                 )}
+                </div>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {(notes.length > 0 || !profile?.onboardingDone) && (
+        <div className={`grid items-start gap-5 ${notes.length > 0 && !profile?.onboardingDone ? "lg:grid-cols-2" : ""}`}>
+          {notes.length > 0 && <NotificationsList items={notes.map((n) => ({ id: n.id, kind: n.kind, payload: n.payload, readAt: null }))} />}
+          {!profile?.onboardingDone && <ProfileCard />}
+        </div>
+      )}
 
       <section aria-labelledby="quick">
         <h2 id="quick" className="mb-3 text-xl font-bold">

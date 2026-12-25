@@ -13,7 +13,7 @@ export default async function SignUpPage() {
   if (await getCurrentUser()) redirect("/home");
   const { t } = await getT();
   return (
-    <div className="card p-5">
+    <div className="card p-5 sm:p-7">
       <h1 className="mb-4 text-2xl font-extrabold">{t("auth.signUpTitle")}</h1>
       <AuthForm mode="sign-up" />
     </div>

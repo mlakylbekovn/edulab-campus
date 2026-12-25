@@ -34,7 +34,7 @@
     "lang.en": "Ағылшынша",
     "nav.main": "Негізгі навигация",
     "nav.home": "Басты",
-    "nav.search": "Іздеу",
+    "nav.search": "Курстар",
     "nav.tutor": "AI-тьютор",
     "nav.achievements": "Марапат",
     "nav.profile": "Профиль",
@@ -650,7 +650,13 @@
     "campus.move.down": "Артқа",
     "campus.move.left": "Солға",
     "campus.move.right": "Оңға",
-    "campus.walkHint": "Кейіпкерді бағыт пернелерімен немесе W A S D арқылы жүргізіңіз (алдымен 3D аумағын басыңыз) немесе экрандағы көрсеткілерді басып ұстаңыз. Есікке не нысанға жақындағанда Enter басыңыз."
+    "campus.walkHint": "Кейіпкерді бағыт пернелерімен немесе W A S D арқылы жүргізіңіз (алдымен 3D аумағын басыңыз) немесе экрандағы көрсеткілерді басып ұстаңыз. Есікке не нысанға жақындағанда Enter басыңыз.",
+    "catalog.apply": "Қолдану",
+    "ach.reasonCol": "Не үшін",
+    "home.openCampus": "3D кампусқа кіру",
+    "landing.campusCaption": "3D кампус: ғимаратқа кіріп, зертханада тәжірибе жасаңыз",
+    "lab.pickHint": "Сызбадан немесе осы тізімнен бөлшекті таңдаңыз: заряды, орны және массасы осы жерде шығады.",
+    "landing.subjects": "Пәндер"
   },
   "ru": {
     "meta.title": "EduLab Campus — инклюзивная образовательная платформа с ИИ",
@@ -687,7 +693,7 @@
     "lang.en": "Английский",
     "nav.main": "Основная навигация",
     "nav.home": "Главная",
-    "nav.search": "Поиск",
+    "nav.search": "Курсы",
     "nav.tutor": "AI-тьютор",
     "nav.achievements": "Достижения",
     "nav.profile": "Профиль",
@@ -1303,7 +1309,13 @@
     "campus.move.down": "Назад",
     "campus.move.left": "Влево",
     "campus.move.right": "Вправо",
-    "campus.walkHint": "Ведите персонажа клавишами-стрелками или W A S D (сначала нажмите на 3D-область) либо удерживайте стрелки на экране. Подойдите к двери или объекту и нажмите Enter."
+    "campus.walkHint": "Ведите персонажа клавишами-стрелками или W A S D (сначала нажмите на 3D-область) либо удерживайте стрелки на экране. Подойдите к двери или объекту и нажмите Enter.",
+    "catalog.apply": "Применить",
+    "ach.reasonCol": "За что",
+    "home.openCampus": "Войти в 3D-кампус",
+    "landing.campusCaption": "3D-кампус: зайдите в здание и выполните опыт в лаборатории",
+    "lab.pickHint": "Выберите частицу на схеме или в списке: здесь появятся её заряд, место и масса.",
+    "landing.subjects": "Предметы"
   },
   "en": {
     "meta.title": "EduLab Campus — Inclusive AI Learning Platform",
@@ -1340,7 +1352,7 @@
     "lang.en": "English",
     "nav.main": "Main navigation",
     "nav.home": "Home",
-    "nav.search": "Search",
+    "nav.search": "Courses",
     "nav.tutor": "AI tutor",
     "nav.achievements": "Achievements",
     "nav.profile": "Profile",
@@ -1956,6 +1968,12 @@
     "campus.move.down": "Back",
     "campus.move.left": "Left",
     "campus.move.right": "Right",
-    "campus.walkHint": "Walk with the arrow keys or W A S D (select the 3D area first), or hold the on-screen arrows. Walk up to a door or an object and press Enter."
+    "campus.walkHint": "Walk with the arrow keys or W A S D (select the 3D area first), or hold the on-screen arrows. Walk up to a door or an object and press Enter.",
+    "catalog.apply": "Apply",
+    "ach.reasonCol": "Reason",
+    "home.openCampus": "Enter the 3D campus",
+    "landing.campusCaption": "3D campus: walk into a building and run an experiment in the lab",
+    "lab.pickHint": "Choose a particle on the diagram or in this list: its charge, place and mass appear here.",
+    "landing.subjects": "Subjects"
   }
 }

@@ -28,7 +28,7 @@ export default async function TeacherClasses() {
     .orderBy(desc(schema.classes.createdAt));
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold">{t("cl.title")}</h1>
+      <h1 className="text-3xl font-extrabold">{t("cl.title")}</h1>
       {!approved && <p className="rounded-xl border-2 border-warning p-3">{t("cl.needApproval")}</p>}
       {classes.length === 0 ? (
         <p className="card p-4">{t("cl.none")}</p>

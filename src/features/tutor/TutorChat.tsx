@@ -11,7 +11,7 @@ function newId() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function TutorChat({ lessonId, aiAvailable }: { lessonId: string | null; aiAvailable: boolean }) {
+export function TutorChat({ lessonId, aiAvailable, titled = true }: { lessonId: string | null; aiAvailable: boolean; titled?: boolean }) {
   const { t } = useT();
   const online = useOnline();
   const inputId = useId();
@@ -127,7 +127,7 @@ export function TutorChat({ lessonId, aiAvailable }: { lessonId: string | null; 
 
   return (
     <section aria-labelledby={`${inputId}-title`} className="space-y-3">
-      <h2 id={`${inputId}-title`} className="text-xl font-bold">
+      <h2 id={`${inputId}-title`} className={titled ? "text-xl font-bold" : "sr-only"}>
         {t("tutor.title")}
       </h2>
       <p className="text-muted">{lessonId ? t("tutor.intro") : t("tutor.general")}</p>
@@ -140,9 +140,9 @@ export function TutorChat({ lessonId, aiAvailable }: { lessonId: string | null; 
       {!online && <p className="rounded-xl border border-border p-3">{t("common.offline")}</p>}
 
       <ol className="space-y-3" aria-label={t("tutor.title")}>
-        {messages.length === 0 && <li className="text-muted">{t("tutor.empty")}</li>}
+        {messages.length === 0 && <li className="grid min-h-28 place-items-center rounded-2xl border-2 border-dashed border-line p-4 text-center text-muted">{t("tutor.empty")}</li>}
         {messages.map((m) => (
-          <li key={m.key} className={`card p-3 ${m.role === "user" ? "ml-6 border-accent" : "mr-6"}`}>
+          <li key={m.key} className={`max-w-[min(44rem,92%)] rounded-2xl p-4 ${m.role === "user" ? "ml-auto w-fit bg-hero" : "card"}`}>
             <p className="text-xs font-bold text-muted">{m.role === "user" ? t("tutor.you") : t("tutor.assistant")}</p>
             <p className="whitespace-pre-wrap break-words">{m.content || (m.status === "streaming" ? t("tutor.thinking") : "")}</p>
             {m.status === "stopped" && <p className="text-sm text-muted">{t("tutor.stopped")}</p>}

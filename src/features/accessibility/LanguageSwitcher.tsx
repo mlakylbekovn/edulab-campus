@@ -25,7 +25,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
   }
 
   return (
-    <div role="group" aria-label={t("common.language")} className={`flex flex-wrap gap-1 ${className}`} aria-busy={pending}>
+    <div role="group" aria-label={t("common.language")} className={`seg ${className}`} aria-busy={pending}>
       {order.filter((l) => locales.includes(l)).map((l) => (
         <button
           key={l}
@@ -34,7 +34,6 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
           onClick={() => choose(l)}
           aria-pressed={l === locale}
           title={localeLabels[l].native}
-          className={`btn btn-sm ${l === locale ? "btn-primary" : "btn-ghost"}`}
         >
           <span aria-hidden="true">{localeLabels[l].short}</span>
           <span className="sr-only">{localeLabels[l].native}</span>

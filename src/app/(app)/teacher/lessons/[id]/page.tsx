@@ -35,7 +35,7 @@ export default async function LessonEditorPage({ params, searchParams }: { param
           {t("tc.lessons")}
         </Link>
       </nav>
-      <h1 className="text-2xl font-extrabold">
+      <h1 className="text-3xl font-extrabold">
         {t("le.title")}: {initial.title || "—"}
       </h1>
       <LessonEditor

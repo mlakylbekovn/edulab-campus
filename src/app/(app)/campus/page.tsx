@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { BUILDINGS, type BuildingId } from "@/features/campus/buildings";
 import { CampusOverview } from "@/features/campus/CampusOverview";
@@ -27,7 +28,7 @@ export default async function CampusPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold">{t("campus.title")}</h1>
+      <h1 className="text-3xl font-extrabold">{t("campus.title")}</h1>
       <p className="prose-read text-muted">{t("campus.intro")}</p>
 
       <CampusOverview
@@ -37,13 +38,15 @@ export default async function CampusPage({ searchParams }: { searchParams: Promi
         view3d={view === "3d"}
       />
 
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {BUILDINGS.map((b) => {
           const isActive = active === b.id;
           const hs = hotspots[b.id];
           return (
-            <li key={b.id} id={`bld-${b.id}`} className={`card p-4 ${isActive ? "border-accent" : ""}`}>
-              <h2 className="text-lg font-bold">
+            <li key={b.id} id={`bld-${b.id}`} className={`card flex flex-col overflow-hidden ${isActive ? "border-accent" : ""}`}>
+              <Image src={`/images/room-${b.id}.webp`} alt="" width={800} height={434} className="photo cover !h-auto aspect-[16/9]" />
+              <div className="p-4">
+              <h2 className="text-xl font-bold">
                 {isActive ? (
                   <span tabIndex={-1} data-autofocus>
                     {t(`bld.${b.id}` as TKey)}
@@ -83,6 +86,7 @@ export default async function CampusPage({ searchParams }: { searchParams: Promi
                   </ul>
                 </div>
               )}
+              </div>
             </li>
           );
         })}

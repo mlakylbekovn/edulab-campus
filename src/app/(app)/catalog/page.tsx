@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { CloudDownload, FileText, FlaskConical, Search } from "lucide-react";
+import { SubjectCover } from "@/components/ui/SubjectCover";
 import { EnrollButton } from "@/features/learning/components/EnrollButton";
 import { getCatalog } from "@/features/learning/server/content";
 import { requireUser } from "@/lib/auth/session";
@@ -33,7 +34,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold">{t("catalog.title")}</h1>
+      <h1 className="text-3xl font-extrabold">{t("catalog.title")}</h1>
 
       <form role="search" action="/catalog" method="get" className="space-y-3">
         {subject && <input type="hidden" name="subject" value={subject} />}
@@ -49,15 +50,15 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         </div>
         <fieldset>
           <legend className="mb-1 text-sm font-semibold">{t("catalog.formats")}</legend>
-          <div className="flex flex-wrap gap-x-4">
+          <div className="flex flex-wrap items-center gap-2">
             {(["text", "lab", "offline"] as const).map((f) => (
-              <label key={f} className="flex min-h-11 items-center gap-2">
+              <label key={f} className="toggle-chip">
                 <input type="checkbox" name={f} value="1" defaultChecked={filters[f]} className="h-5 w-5 accent-[var(--accent)]" />
                 {t(`catalog.filter.${f}`)}
               </label>
             ))}
-            <button type="submit" className="btn btn-sm btn-secondary">
-              {t("common.save")}
+            <button type="submit" className="btn btn-secondary">
+              {t("catalog.apply")}
             </button>
           </div>
         </fieldset>
@@ -82,19 +83,22 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
       <p role="status" className="text-sm text-muted">
         {t("catalog.results", { n: courses.length })}
+        {courses.some((c) => c.isDemo) && ` · ${t("common.demo")}`}
       </p>
 
       {courses.length === 0 ? (
         <p className="card p-4">{t("catalog.empty")}</p>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {courses.map((c) => (
-            <li key={c.id} className="card flex flex-col p-4">
+            <li key={c.id} className="card course-card flex flex-col">
+              <SubjectCover subject={c.subject} className="aspect-[2/1]" />
+              <div className="flex flex-1 flex-col p-4">
               <p className="text-sm text-muted">
                 {t(subjectKey(c.subject))} · {t(levelKey(c.level))}
                 {c.gradeFrom && c.gradeTo ? ` · ${t("grade.range", { from: c.gradeFrom, to: c.gradeTo })}` : ""}
               </p>
-              <h2 className="mt-1 text-lg font-bold">
+              <h2 className="mt-1 text-xl font-bold">
                 <Link href={`/courses/${c.slug}`} className="hover:underline" lang={c.tr.isFallback ? c.tr.locale : undefined}>
                   {c.tr.title}
                 </Link>
@@ -103,21 +107,21 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
               <p className="mt-1 flex-1 text-muted" lang={c.tr.isFallback ? c.tr.locale : undefined}>
                 {c.tr.description}
               </p>
-              <ul className="mt-2 flex flex-wrap gap-2 text-xs" aria-label={t("course.formats")}>
-                {c.hasTextVersion && <li className="rounded-full border border-border px-2 py-0.5">{t("catalog.filter.text")}</li>}
-                {c.hasAccessibleLab && <li className="rounded-full border border-border px-2 py-0.5">{t("catalog.filter.lab")}</li>}
-                {c.offlineAvailable && <li className="rounded-full border border-border px-2 py-0.5">{t("catalog.filter.offline")}</li>}
+              <ul className="mt-3 flex flex-wrap gap-2" aria-label={t("course.formats")}>
+                {c.hasTextVersion && <li className="chip"><FileText aria-hidden="true" size={14} />{t("catalog.filter.text")}</li>}
+                {c.hasAccessibleLab && <li className="chip"><FlaskConical aria-hidden="true" size={14} />{t("catalog.filter.lab")}</li>}
+                {c.offlineAvailable && <li className="chip"><CloudDownload aria-hidden="true" size={14} />{t("catalog.filter.offline")}</li>}
               </ul>
-              <p className="mt-2 text-sm text-muted">
-                {t("catalog.teacher", { name: c.ownerName })} · {t("catalog.lessons", { n: c.lessonCount })} ·{" "}
-                {c.learners > 0 ? t("catalog.learners", { n: c.learners }) : t("catalog.noLearners")} · {t("catalog.noRating")}
+              <p className="mt-3 text-sm text-muted">
+                {t("catalog.lessons", { n: c.lessonCount })}
+                {c.learners > 0 && ` · ${t("catalog.learners", { n: c.learners })}`} · {t("catalog.teacher", { name: c.ownerName })}
               </p>
-              {c.isDemo && <p className="mt-1 text-xs text-muted">{t("common.demo")}</p>}
               <div className="mt-3 flex flex-wrap items-start gap-2">
                 <Link href={`/courses/${c.slug}`} className="btn btn-sm btn-secondary">
                   {t("catalog.open")}
                 </Link>
                 <EnrollButton courseId={c.id} enrolled={c.enrolled} />
+              </div>
               </div>
             </li>
           ))}

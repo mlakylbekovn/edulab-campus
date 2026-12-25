@@ -1,4 +1,5 @@
 "use client";
+import { CheckCircle2 } from "lucide-react";
 import { useActionState } from "react";
 import { enrollFormAction } from "@/app/actions/learning";
 import { useT } from "@/lib/i18n/client";
@@ -7,7 +8,12 @@ import { useT } from "@/lib/i18n/client";
 export function EnrollButton({ courseId, enrolled }: { courseId: string; enrolled: boolean }) {
   const { t } = useT();
   const [state, action, pending] = useActionState(enrollFormAction, null);
-  if (enrolled && !state) return <span className="btn btn-sm btn-ghost" aria-disabled="true">{t("catalog.enrolled")}</span>;
+  if (enrolled && !state) return (
+      <span className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-success">
+        <CheckCircle2 aria-hidden="true" size={18} />
+        {t("catalog.enrolled")}
+      </span>
+    );
   return (
     <form action={action}>
       <input type="hidden" name="courseId" value={courseId} />

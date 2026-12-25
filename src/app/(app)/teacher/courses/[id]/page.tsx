@@ -38,7 +38,7 @@ export default async function TeacherCourse({ params }: { params: Promise<{ id: 
       </nav>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">{tr?.title}</h1>
+          <h1 className="text-3xl font-extrabold">{tr?.title}</h1>
           <p className="text-muted">{t(`tc.status.${course.status}` as TKey)}</p>
         </div>
         <div className="flex flex-wrap gap-2">

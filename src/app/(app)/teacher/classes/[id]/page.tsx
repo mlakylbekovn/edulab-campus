@@ -36,7 +36,7 @@ export default async function TeacherClass({ params }: { params: Promise<{ id: s
       </nav>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">{cls.name}</h1>
+          <h1 className="text-3xl font-extrabold">{cls.name}</h1>
           <p className="text-lg">{t("cl.code", { code: cls.joinCode })}</p>
         </div>
         <Link href={`/classes/${cls.id}`} className="btn btn-secondary">

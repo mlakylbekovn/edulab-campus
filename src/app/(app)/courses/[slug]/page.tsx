@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Circle, Star } from "lucide-react";
+import { SubjectCover } from "@/components/ui/SubjectCover";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { EnrollButton } from "@/features/learning/components/EnrollButton";
 import { OfflineSaveButton } from "@/features/offline/OfflineSaveButton";
@@ -39,17 +40,19 @@ export default async function CoursePage({ params }: Props) {
 
   return (
     <article className="space-y-6">
-      <header>
-        <nav aria-label="breadcrumb" className="text-sm">
-          <Link href="/catalog" className="link">
-            {t("catalog.title")}
-          </Link>
-        </nav>
+      <nav aria-label="breadcrumb" className="text-sm">
+        <Link href="/catalog" className="link">
+          {t("catalog.title")}
+        </Link>
+      </nav>
+      <header className="card grid overflow-hidden md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <SubjectCover subject={course.subject} className="h-40 md:order-2 md:h-full" />
+        <div className="p-5 sm:p-7">
         <p className="mt-2 text-sm text-muted">
           {t(subjectKey(course.subject))} · {t(levelKey(course.level))}
           {course.gradeFrom && course.gradeTo ? ` · ${t("grade.range", { from: course.gradeFrom, to: course.gradeTo })}` : ""}
         </p>
-        <h1 className="text-2xl font-extrabold sm:text-3xl" lang={langAttr}>
+        <h1 className="mt-1 text-3xl font-extrabold leading-tight sm:text-4xl" lang={langAttr}>
           {tr.title}
         </h1>
         {tr.isFallback && <p className="text-sm text-warning">{t("common.languageOriginal", { lang: tr.locale.toUpperCase() })}</p>}
@@ -61,10 +64,10 @@ export default async function CoursePage({ params }: Props) {
           {learners > 0 ? t("catalog.learners", { n: learners }) : t("catalog.noLearners")}
         </p>
         {course.isDemo && <p className="mt-1 text-xs text-muted">{t("common.demo")}</p>}
-        <div className="mt-4 flex flex-wrap items-start gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <EnrollButton courseId={course.id} enrolled={enrolled} />
           {canOpen && next && (
-            <Link href={`/lessons/${next.id}`} className="btn btn-primary btn-sm">
+            <Link href={`/lessons/${next.id}`} className="btn btn-primary">
               {done > 0 ? t("course.continue") : t("course.start")}
             </Link>
           )}
@@ -74,37 +77,8 @@ export default async function CoursePage({ params }: Props) {
             <ProgressBar value={done} max={visible.length} label={t("course.progress", { done, total: visible.length })} text={`${Math.round((done / visible.length) * 100)}%`} />
           </div>
         )}
+        </div>
       </header>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <section aria-labelledby="goals" className="card p-4">
-          <h2 id="goals" className="text-lg font-bold">
-            {t("course.goals")}
-          </h2>
-          <ul className="ml-5 mt-2 list-disc space-y-1" lang={langAttr}>
-            {tr.goals.map((g) => (
-              <li key={g}>{g}</li>
-            ))}
-          </ul>
-          <h3 className="mt-3 font-bold">{t("course.prerequisites")}</h3>
-          <p lang={langAttr}>{tr.prerequisites}</p>
-        </section>
-        <section aria-labelledby="formats" className="card p-4">
-          <h2 id="formats" className="text-lg font-bold">
-            {t("course.formats")}
-          </h2>
-          <ul className="ml-5 mt-2 list-disc space-y-1">
-            <li>{t("course.format.text")}</li>
-            <li>{t("course.format.steps")}</li>
-            {course.hasAccessibleLab && <li>{t("course.format.lab")}</li>}
-            {course.offlineAvailable && <li>{t("course.format.offline")}</li>}
-          </ul>
-          <p className="mt-2 text-sm text-muted">{t("course.limitations")}</p>
-          {canOpen && course.offlineAvailable && course.status === "published" && (
-            <OfflineSaveButton courseSlug={course.slug} userId={user.id} lessonCount={visible.filter((l) => l.status === "published").length} />
-          )}
-        </section>
-      </div>
 
       <section aria-labelledby="lessons">
         <h2 id="lessons" className="mb-3 text-xl font-bold">
@@ -139,6 +113,36 @@ export default async function CoursePage({ params }: Props) {
           })}
         </ol>
       </section>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <section aria-labelledby="goals" className="card p-4">
+          <h2 id="goals" className="text-lg font-bold">
+            {t("course.goals")}
+          </h2>
+          <ul className="ml-5 mt-2 list-disc space-y-1" lang={langAttr}>
+            {tr.goals.map((g) => (
+              <li key={g}>{g}</li>
+            ))}
+          </ul>
+          <h3 className="mt-3 font-bold">{t("course.prerequisites")}</h3>
+          <p lang={langAttr}>{tr.prerequisites}</p>
+        </section>
+        <section aria-labelledby="formats" className="card p-4">
+          <h2 id="formats" className="text-lg font-bold">
+            {t("course.formats")}
+          </h2>
+          <ul className="ml-5 mt-2 list-disc space-y-1">
+            <li>{t("course.format.text")}</li>
+            <li>{t("course.format.steps")}</li>
+            {course.hasAccessibleLab && <li>{t("course.format.lab")}</li>}
+            {course.offlineAvailable && <li>{t("course.format.offline")}</li>}
+          </ul>
+          <p className="mt-2 text-sm text-muted">{t("course.limitations")}</p>
+          {canOpen && course.offlineAvailable && course.status === "published" && (
+            <OfflineSaveButton courseSlug={course.slug} userId={user.id} lessonCount={visible.filter((l) => l.status === "published").length} />
+          )}
+        </section>
+      </div>
     </article>
   );
 }

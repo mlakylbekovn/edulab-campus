@@ -10,7 +10,7 @@ export function ProfileCard() {
   const [, start] = useTransition();
   if (hidden) return null;
   return (
-    <section aria-labelledby="profile-card" className="card border-accent p-4">
+    <section aria-labelledby="profile-card" className="card p-5">
       <h2 id="profile-card" className="text-lg font-bold">
         {t("home.profileCard.title")}
       </h2>

@@ -66,7 +66,7 @@ export function campusWorld(): WalkWorld {
     spots.push({ id: b.id, x: x + Math.sin(rot) * front, z: z + Math.cos(rot) * front, reach: 1.5 });
   }
   for (const t of treeSpots()) obstacles.push({ x: t.p[0], z: t.p[2], r: 0.3 * t.s });
-  return { bounds: [-16, 16, -12.5, 12.5], obstacles, spots, start: [-2.1, 0.3], startFacing: Math.PI, follow: [0, 6.2, 7.4] };
+  return { bounds: [-16, 16, -12.5, 12.5], obstacles, spots, start: [-2.1, -2.2], startFacing: Math.PI, follow: [0, 6.2, 7.4] };
 }
 
 /** Rooms: furniture as boxes, objects as spots (in the same order as the room's hotspots). */

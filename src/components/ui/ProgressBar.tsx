@@ -14,7 +14,7 @@ export function ProgressBar({ value, max, label, text }: { value: number; max: n
         aria-valuemax={max}
         aria-valuenow={value}
         aria-valuetext={text}
-        className="h-3 overflow-hidden rounded-full border border-border bg-surface-2"
+        className="h-3 overflow-hidden rounded-full bg-surface-2 outline outline-1 outline-border"
       >
         <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
       </div>

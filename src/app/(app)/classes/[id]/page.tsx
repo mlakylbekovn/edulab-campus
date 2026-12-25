@@ -18,7 +18,7 @@ export default async function ClassRoomPage({ params }: { params: Promise<{ id: 
   if (!isTeacher && !(await isClassMember(user.id, id))) notFound();
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">{t("room.title", { name: cls.name })}</h1>
+      <h1 className="text-3xl font-extrabold">{t("room.title", { name: cls.name })}</h1>
       <ClassRoom classId={id} isTeacher={isTeacher} initialStatus={cls.sessionStatus} />
     </div>
   );

@@ -89,7 +89,7 @@ export function LabShell({ lessonId, initialView }: { lessonId: string; initialV
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-2xl font-extrabold">{t("lab.title")}</h1>
+        <h1 className="text-3xl font-extrabold">{t("lab.title")}</h1>
         <p className="mt-1">{t("lab.goal")}</p>
         <p className="mt-2 rounded-xl border border-border p-3 text-sm">{t("lab.modelNote")}</p>
       </header>
@@ -139,6 +139,7 @@ export function LabShell({ lessonId, initialView }: { lessonId: string; initialV
             ))}
           </ul>
           <p ref={announceRef} role="status" className="sr-only" />
+          {!info && <p className="rounded-2xl border-2 border-dashed border-line p-4 text-muted">{t("lab.pickHint")}</p>}
           {info && (
             <div className="space-y-1">
               <h3 className="text-xl font-bold">{info.name[locale]}</h3>

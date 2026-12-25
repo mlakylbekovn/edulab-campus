@@ -13,7 +13,7 @@ export function SignOutButton({ compact = false }: { compact?: boolean }) {
   return (
     <button
       type="button"
-      className="btn btn-sm btn-ghost"
+      className="btn btn-sm btn-ghost max-sm:px-2"
       disabled={busy}
       onClick={async () => {
         setBusy(true);

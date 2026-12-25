@@ -79,12 +79,12 @@ export function DisplaySettings({ initial }: { initial: DisplayPrefs }) {
       <button
         ref={openerRef}
         type="button"
-        className="btn btn-sm btn-ghost"
+        className="btn btn-sm btn-ghost max-sm:px-2"
         onClick={() => dialogRef.current?.showModal()}
         aria-haspopup="dialog"
       >
         <Settings2 aria-hidden="true" size={18} />
-        <span className="max-sm:sr-only">{t("display.open")}</span>
+        <span className="max-md:sr-only">{t("display.open")}</span>
       </button>
       <dialog
         ref={dialogRef}

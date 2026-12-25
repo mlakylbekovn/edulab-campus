@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ClipboardCheck, PenLine, Plus, Users } from "lucide-react";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { NotificationsList } from "@/features/teacher/NotificationsList";
 import { getTeacherProfile } from "@/features/teacher/server";
@@ -42,34 +43,40 @@ export default async function TeacherHome() {
   ]);
 
   const stats = [
-    { label: t("teacher.toReview"), value: toReview.n, href: "/teacher/classes" },
-    { label: t("teacher.drafts"), value: drafts.n, href: "/teacher/courses" },
-    { label: t("teacher.classesCount"), value: classIds.length, href: "/teacher/classes" },
+    { label: t("teacher.toReview"), value: toReview.n, href: "/teacher/classes", icon: ClipboardCheck },
+    { label: t("teacher.drafts"), value: drafts.n, href: "/teacher/courses", icon: PenLine },
+    { label: t("teacher.classesCount"), value: classIds.length, href: "/teacher/classes", icon: Users },
   ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold">{t("teacher.title")}</h1>
+      <h1 className="text-3xl font-extrabold">{t("teacher.title")}</h1>
       {profile?.status === "pending" && !approved && <p className="rounded-xl border-2 border-warning p-3">{t("teacher.pending")}</p>}
       {profile?.status === "rejected" && <p className="rounded-xl border-2 border-danger p-3">{t("teacher.rejected", { note: profile.reviewNote ?? "—" })}</p>}
 
       <ul className="grid gap-3 sm:grid-cols-3">
         {stats.map((s) => (
           <li key={s.label}>
-            <Link href={s.href} className="card block p-4 hover:border-accent">
-              <span className="block text-sm text-muted">{s.label}</span>
-              <span className="text-3xl font-extrabold">{s.value}</span>
+            <Link href={s.href} className="card course-card flex items-center gap-4 p-5">
+              <span aria-hidden="true" className={`medal ${s.value > 0 ? "medal-on" : ""}`}>
+                <s.icon size={24} />
+              </span>
+              <span>
+                <span className="block text-muted">{s.label}</span>
+                <span className="text-4xl font-extrabold leading-tight">{s.value}</span>
+              </span>
             </Link>
           </li>
         ))}
       </ul>
 
-      <section aria-labelledby="next" className="card p-4">
-        <h2 id="next" className="text-lg font-bold">
+      <section aria-labelledby="next" className="hero p-5 sm:p-7">
+        <h2 id="next" className="text-xl font-bold">
           {t("teacher.quick")}
         </h2>
         <div className="mt-2 flex flex-wrap gap-2">
           <Link href="/teacher/courses#new-course" className="btn btn-primary">
+            <Plus aria-hidden="true" size={18} />
             {t("teacher.newCourse")}
           </Link>
           {approved && (

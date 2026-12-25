@@ -21,7 +21,7 @@ export default async function TeacherCourses() {
   const trs = courses.length ? await db.select().from(schema.courseTranslations).where(inArray(schema.courseTranslations.courseId, courses.map((c) => c.id))) : [];
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold">{t("tc.myCourses")}</h1>
+      <h1 className="text-3xl font-extrabold">{t("tc.myCourses")}</h1>
       {courses.length === 0 ? (
         <p className="card p-4">{t("tc.none")}</p>
       ) : (

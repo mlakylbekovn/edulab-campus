@@ -30,7 +30,7 @@ export default async function AdminPage() {
   ]);
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold">{t("adm.title")}</h1>
+      <h1 className="text-3xl font-extrabold">{t("adm.title")}</h1>
       <section aria-labelledby="pending-h" className="space-y-3">
         <h2 id="pending-h" className="text-xl font-bold">
           {t("adm.pending")}

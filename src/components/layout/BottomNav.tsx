@@ -1,19 +1,23 @@
 "use client";
-import { Award, BookOpen, Bot, Home, Search, User, Users, CalendarDays, LayoutDashboard } from "lucide-react";
+import { Award, BookOpen, Bot, Building2, Home, User, Users, CalendarDays, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import type { TKey } from "@/lib/i18n/translate";
 
-const learnerItems: { href: string; label: TKey; icon: typeof Home; match: string[] }[] = [
+type Item = { href: string; label: TKey; icon: typeof Home; match: string[]; wide?: boolean };
+
+/** `wide` items are shown in the desktop rail only; on a phone they are one tap away on the home page. */
+const learnerItems: Item[] = [
   { href: "/home", label: "nav.home", icon: Home, match: ["/home"] },
-  { href: "/catalog", label: "nav.search", icon: Search, match: ["/catalog", "/courses", "/lessons", "/lab", "/campus"] },
+  { href: "/catalog", label: "nav.search", icon: BookOpen, match: ["/catalog", "/courses", "/lessons", "/lab"] },
+  { href: "/campus", label: "nav.campus", icon: Building2, match: ["/campus"], wide: true },
   { href: "/tutor", label: "nav.tutor", icon: Bot, match: ["/tutor"] },
   { href: "/achievements", label: "nav.achievements", icon: Award, match: ["/achievements"] },
   { href: "/profile", label: "nav.profile", icon: User, match: ["/profile", "/classes"] },
 ];
 
-const teacherItems: typeof learnerItems = [
+const teacherItems: Item[] = [
   { href: "/teacher", label: "nav.teacherHome", icon: LayoutDashboard, match: ["/teacher"] },
   { href: "/teacher/courses", label: "nav.myCourses", icon: BookOpen, match: ["/teacher/courses", "/teacher/lessons"] },
   { href: "/teacher/classes", label: "nav.groups", icon: Users, match: ["/teacher/classes"] },
@@ -32,22 +36,20 @@ export function BottomNav() {
       return pathname === m || pathname.startsWith(m + "/");
     });
   return (
-    <nav aria-label={t("nav.main")} className="bottom-nav glass border-t border-border">
-      <ul className="mx-auto flex max-w-3xl flex-wrap justify-around">
-        {items.map(({ href, label, icon: Icon, match }) => {
+    <nav aria-label={t("nav.main")} className="app-nav">
+      <ul>
+        {items.map(({ href, label, icon: Icon, match, wide }) => {
           const active = isActive(match);
           return (
-            <li key={href} className="min-w-[4.5rem] flex-1">
+            <li key={href} className={wide ? "only-wide" : undefined}>
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-center text-xs font-semibold leading-tight ${
-                  active ? "text-accent" : "text-muted"
-                }`}
               >
-                <Icon aria-hidden="true" size={22} />
+                <span className="ico">
+                  <Icon aria-hidden="true" size={21} />
+                </span>
                 <span>{t(label)}</span>
-                {active && <span aria-hidden="true" className="mt-0.5 h-1 w-6 rounded-full bg-accent" />}
               </Link>
             </li>
           );

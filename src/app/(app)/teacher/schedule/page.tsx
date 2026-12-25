@@ -15,7 +15,7 @@ export default async function SchedulePage() {
   const p = await getTeacherProfile(user.id);
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">{t("sch.title")}</h1>
+      <h1 className="text-3xl font-extrabold">{t("sch.title")}</h1>
       <p className="prose-read text-muted">{t("sch.intro")}</p>
       <WorkSettingsForm
         maxSessionsPerDay={p?.maxSessionsPerDay ?? 3}
